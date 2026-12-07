@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geografia – Príroda Slovenska</title>
+<meta name="description" content="Učebná appka z geografie: príroda Slovenska – NP a CHKO, endemity a relikty, vegetačné stupne, pôdy, podzemné vody, jazerá, podnebie a počasie. Výklad po témach, skúška po každej téme a veľký test na známku.">
+<meta name="theme-color" content="#0e7490">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Geografia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root{
+    --accent:#2563eb;
+    --soft:#e8f0ff;
+    --ink:#1b2333;
+    --muted:#5d6b85;
+    --ok:#15803d;
+    --bad:#dc2626;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:#f3f1fb;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  /* prechod na pozadi je na pevnej vrstve, lebo background-attachment:fixed na iPhone nefunguje */
+  body::before{
+    content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;
+    background:linear-gradient(160deg,#eef4ff 0%,#f6efff 45%,#fff3e8 100%);
+  }
+  .wrap{
+    max-width:720px;margin:0 auto;
+    padding:16px 14px 56px;
+    padding-left:max(14px, env(safe-area-inset-left));
+    padding-right:max(14px, env(safe-area-inset-right));
+  }
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  /* na uzkom mobile by sa stitok do listy nezmestil; nazov obrazovky je aj v karte pod nou */
+  .topbar .pill{display:none;white-space:nowrap;}
+  .logo{
+    font-size:22px;font-weight:800;letter-spacing:-0.5px;cursor:pointer;
+    background:linear-gradient(90deg,#15803d,#2563eb 45%,#c2410c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .spacer{flex:1;}
+  .card{
+    background:#fff;border-radius:18px;padding:18px;
+    box-shadow:0 10px 26px rgba(29,45,86,.10);
+    margin-bottom:14px;
+  }
+  .card.center{text-align:center;}
+  h1{font-size:25px;line-height:1.2;margin:0 0 6px;}
+  h2{font-size:20px;line-height:1.3;margin:0 0 10px;}
+  h3{font-size:17px;margin:0 0 8px;}
+  h4{font-size:15px;margin:0 0 6px;}
+  p{margin:0 0 10px;}
+  .muted{color:var(--muted);}
+  .small{font-size:14px;}
+  .kicker{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);margin-bottom:4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    padding:13px 20px;border:none;border-radius:14px;cursor:pointer;
+    font-size:16px;font-weight:700;font-family:inherit;line-height:1.25;
+    background:var(--accent);color:#fff;
+    box-shadow:0 4px 12px rgba(29,45,86,.18);
+    transition:transform .08s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent);box-shadow:none;padding:11px 18px;}
+  .btn.grey{background:#eef1f7;color:#41506b;box-shadow:none;}
+  .btn.big{font-size:18px;padding:16px 22px;border-radius:16px;}
+  .btn.small{font-size:14px;padding:8px 14px;border-radius:10px;}
+  .btn.wide{width:100%;}
+  .btn:disabled{opacity:.45;cursor:default;transform:none;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:10px;}
+  .pill{
+    display:inline-block;padding:5px 12px;border-radius:999px;
+    background:var(--soft);color:var(--accent);font-weight:700;font-size:14px;
+  }
+  .sound{
+    border:2px solid #dfe5f1;background:#fff;border-radius:12px;width:44px;height:40px;
+    font-size:18px;cursor:pointer;
+  }
+  .bar{height:12px;border-radius:999px;background:#e5eaf4;overflow:hidden;margin:10px 0 6px;}
+  .bar span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s ease;}
+
+  /* ---- cesta temami ---- */
+  .path{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .step{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    font-family:inherit;font-size:16px;color:inherit;cursor:pointer;
+    background:#fff;border-radius:18px;padding:13px 14px;
+    box-shadow:0 6px 18px rgba(29,45,86,.08);
+    border:2px solid transparent;
+  }
+  .step .num{
+    flex:0 0 44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);
+    font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;
+  }
+  .step.done .num{background:#e3f6ea;color:var(--ok);}
+  .step.next{border-color:var(--accent);}
+  .step .tt{font-weight:700;line-height:1.3;}
+  .step .ss{font-size:13.5px;color:var(--muted);line-height:1.35;margin-top:2px;}
+  .step .chev{margin-left:auto;color:#a8b3c9;font-size:24px;flex:0 0 auto;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
+  .tab{
+    border:2px solid #dfe5f1;background:#fff;border-radius:999px;padding:8px 16px;
+    font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;color:#41506b;
+  }
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .linkbtn{background:none;border:none;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;}
+
+  /* ---- vyklad ---- */
+  .pts{margin:0;padding-left:20px;}
+  .pts li{margin-bottom:8px;}
+  .pts li:last-child{margin-bottom:0;}
+  .pts b, .term b, .dates b{color:var(--accent);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .two .side{background:var(--soft);border-radius:14px;padding:12px;}
+  .two .side.b{background:#fff3e8;}
+  .two .side h4{color:var(--accent);}
+  .two .side.b h4{color:#c2410c;}
+  /* zoznamy blokov maju rovnake farby ako mapa: Centralne mocnosti oranzova, Dohoda modra */
+  .two.blocs .side{background:#fff1e6;}
+  .two.blocs .side h4{color:#c2410c;}
+  .two.blocs .side.b{background:#e8f0ff;}
+  .two.blocs .side.b h4{color:#2563eb;}
+  .two ul{margin:0;padding-left:18px;}
+  .two li{margin-bottom:4px;}
+  .term{
+    border-left:6px solid var(--accent);background:var(--soft);
+    border-radius:0 14px 14px 0;padding:12px 14px;
+  }
+  .term h3{color:var(--accent);margin-bottom:2px;}
+  .term p{margin:0;}
+  .note{border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15.5px;}
+  .note.tip{background:#fffbea;border:2px solid #f5d67a;}
+  .note.extra{background:#fff;border:2px dashed #a8b3c9;}
+  .note .nh{font-weight:800;display:block;margin-bottom:2px;}
+  .dates{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:baseline;}
+  .dates .d{font-weight:800;color:var(--accent);white-space:nowrap;}
+  .must{border:2px solid var(--accent);}
+  .dock{
+    position:-webkit-sticky;position:sticky;bottom:0;z-index:5;display:flex;gap:10px;
+    margin:0 -14px;padding:10px 14px;
+    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.94);border-top:1px solid #e3e8f2;
+  }
+  .dock .btn{flex:1;}
+  .dock .btn.grey{flex:0 0 auto;}
+
+  /* ---- schematicka mapa ---- */
+  .map{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:46px;gap:6px;margin:6px 0 10px;}
+  .tile{
+    border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-weight:800;font-size:12.5px;line-height:1.15;padding:2px 3px;color:#fff;
+  }
+  .tile.d{background:#2563eb;}
+  .tile.c{background:#c2410c;}
+  .tile.n{background:#e5eaf4;color:#41506b;}
+  .tile.new{background:#15803d;}
+  .tile.old{background:#e5eaf4;color:#41506b;}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted);}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;}
+
+  /* ---- susedia a krajne body ---- */
+  .nb{
+    display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;grid-auto-rows:minmax(50px,auto);gap:6px;margin:6px 0 4px;
+    grid-template-areas:"cz pl pl pl" "cz sk sk ua" "at hu hu hu";
+  }
+  .nb .tile{flex-direction:column;}
+  .nb .tile small{display:block;font-size:10.5px;font-weight:700;opacity:.92;margin-top:1px;}
+  .nb .tile.sk{background:#15803d;font-size:15px;}
+  .note.warn{background:#fff4f2;border:2px solid #f3a99d;}
+  .cmp{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0 4px;
+    grid-template-areas:". n ." "w c e" ". s .";
+  }
+  .cp{background:var(--soft);border-radius:12px;padding:8px 5px;text-align:center;font-size:13px;line-height:1.25;}
+  .cp .dir{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);}
+  .cp b{display:block;color:var(--accent);font-size:14.5px;margin:2px 0;}
+  .cp.c{background:var(--accent);color:#fff;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;}
+  .tbl{border-collapse:separate;border-spacing:4px;font-size:15px;margin:-4px;width:calc(100% + 8px);}
+  .tbl th, .tbl td{padding:9px 8px;border-radius:10px;text-align:center;vertical-align:middle;line-height:1.3;}
+  .tbl th{background:var(--soft);color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;}
+  .tbl td{background:#f5f7fb;font-weight:600;}
+  .tbl td.rh{background:var(--soft);color:var(--accent);font-weight:800;}
+
+  /* ---- otazky ---- */
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .opt{
+    text-align:left;font-family:inherit;font-size:16px;cursor:pointer;color:inherit;
+    background:#f5f7fb;border:2px solid #e3e8f2;border-radius:14px;
+    padding:12px 14px;display:flex;gap:10px;align-items:flex-start;width:100%;
+  }
+  .opt .lettr{
+    flex:0 0 28px;height:28px;border-radius:8px;background:#fff;
+    border:2px solid #d7deec;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;
+  }
+  .opt .tag{margin-left:auto;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;padding-top:5px;}
+  /* oznacenie pred kontrolou je tmave, nie vo farbe temy, aby sa neplietlo so zelenou "spravne" */
+  .opt.on{border-color:var(--ink);background:#eef1f7;}
+  .opt.on .lettr{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .opt.correct{background:#e7f8ee;border-color:var(--ok);}
+  .opt.correct .lettr{background:#fff;border-color:var(--ok);color:var(--ok);}
+  .opt.wrong{background:#fdecec;border-color:var(--bad);}
+  .opt.wrong .lettr{background:#fff;border-color:var(--bad);color:var(--bad);}
+  .opt.missed{background:#fff;border:2px dashed var(--ok);}
+  .opt.missed .tag{color:var(--ok);}
+  .opt.wrong .tag{color:var(--bad);}
+  .opt:disabled{cursor:default;color:inherit;opacity:1;}
+  .grp{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .grow{background:#f5f7fb;border:2px solid #e3e8f2;border-radius:14px;padding:10px 12px;}
+  .grow.okrow{background:#e7f8ee;border-color:var(--ok);}
+  .grow.badrow{background:#fdecec;border-color:var(--bad);}
+  .gname{font-weight:700;margin-bottom:8px;}
+  .gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .gb{
+    font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;line-height:1.2;
+    border:2px solid #d7deec;background:#fff;color:#41506b;border-radius:10px;padding:9px 6px;
+  }
+  .gb.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .gb.right{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .gb.wrongsel{background:#fff;border-color:var(--bad);color:var(--bad);text-decoration:line-through;}
+  .gb:disabled{cursor:default;opacity:1;}
+  .txtwrap{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .txtin{
+    flex:1 1 200px;min-width:0;font-family:inherit;font-size:18px;font-weight:600;
+    padding:12px 14px;border-radius:14px;border:2px solid #d7deec;background:#f5f7fb;color:var(--ink);
+    outline:none;
+  }
+  .txtin:focus{border-color:var(--accent);background:#fff;}
+  .txtin.okin{border-color:var(--ok);background:#e7f8ee;}
+  .txtin.badin{border-color:var(--bad);background:#fdecec;}
+  .txtin:disabled{opacity:1;-webkit-text-fill-color:var(--ink);}
+  .hint{font-size:14px;color:var(--muted);margin-top:8px;}
+  .fb{border-radius:14px;padding:14px 16px;margin-top:14px;}
+  .fb.ok{background:#e7f8ee;border:2px solid var(--ok);}
+  .fb.no{background:#fdecec;border:2px solid var(--bad);}
+  .fb .head{font-weight:800;margin-bottom:4px;}
+  .fb.ok .head{color:var(--ok);}
+  .fb.no .head{color:var(--bad);}
+
+  /* ---- vysledky ---- */
+  .bigico{font-size:52px;line-height:1;margin-bottom:6px;}
+  .grade{
+    font-size:72px;font-weight:900;line-height:1;text-align:center;
+    background:linear-gradient(90deg,#15803d,#2563eb);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0;}
+  .stat{background:var(--soft);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px;font-size:14px;}
+  .stat b{display:block;font-size:22px;}
+  .miss{border-left:5px solid var(--bad);background:#fff6f6;border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:10px;}
+  .miss .lbl{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .trow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf0f6;}
+  .trow:first-of-type{border-top:none;}
+  .trow .tn{flex:1;min-width:0;line-height:1.3;}
+  .trow .ts{font-weight:800;white-space:nowrap;}
+  .trow .ts.full{color:var(--ok);}
+  .trow .ts.part{color:var(--bad);}
+  .cheat{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:baseline;}
+  .cheat .k{font-weight:800;color:var(--accent);}
+  .cheat.wide .k{white-space:nowrap;}
+
+  @media (hover:hover){
+    .btn:hover:enabled{filter:brightness(1.07);}
+    .opt:hover:enabled{border-color:var(--accent);}
+    .step:hover{border-color:var(--accent);}
+    .gb:hover:enabled{border-color:var(--accent);}
+  }
+  button:focus-visible, .logo:focus-visible{outline:3px solid #1b2333;outline-offset:2px;}
+  @media (min-width:560px){
+    .wrap{padding-top:22px;}
+    .card{padding:22px;}
+    .map{grid-auto-rows:54px;}
+    .tile{font-size:14px;}
+    .logo{font-size:26px;}
+    .topbar .pill{display:inline-block;}
+  }
+  @media (max-width:380px){
+    .cheat.wide{grid-template-columns:1fr;gap:0;}
+    .cheat.wide .k{margin-top:8px;}
+    .tile{font-size:11.5px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn, .bar span{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ============================================================
+   UCEBNA APLIKACIA - GEOGRAFIA: PRIRODA SLOVENSKA
+   Obsah je z poznamok spoluziacky (zoznam na pisomku); bloky "extra" su
+   z poznamok druheho spoluziaka alebo navyse.
+   ============================================================ */
+
+/* ===== FARBY TEM ===== */
+var PAL = [
+  {c:"#2563eb", s:"#e8f0ff"},
+  {c:"#15803d", s:"#e6f6ec"},
+  {c:"#c2410c", s:"#fff1e6"},
+  {c:"#7c3aed", s:"#f2ecff"},
+  {c:"#0e7490", s:"#e3f5f9"},
+  {c:"#be123c", s:"#ffe9ee"},
+  {c:"#a16207", s:"#fdf5e1"},
+  {c:"#4d7c0f", s:"#eef7e2"},
+  {c:"#1d4ed8", s:"#e6edff"}
+];
+/* skuska z temy je zvladnuta od 80 % */
+var PASS = 0.8;
+
+/* ===== DATA: TEMY (vyklad + otazky) =====
+   Typy otazok:
+   mc    - vyber jednej moznosti, PRVA v poli "o" je spravna (pri zobrazeni sa zamiesaju)
+   tf    - pravda / nepravda
+   txt   - pisana odpoved, "acc" su uznane tvary
+   num   - pisane cislo, "n" su uznane cisla (jednotka sa nepise)
+   date  - pisany datum, "n" su ocakavane cisla [den, mesiac, rok] alebo [mesiac, rok] alebo [rok]
+   multi - oznac vsetky spravne ("ok" spravne, "no" nespravne)
+   group - roztried polozky do dvoch skupin ("a" patri do g[0], "b" do g[1])
+   order - zorad, pole "o" je v spravnom poradi
+   lst   - vymenuj "need" veci z POOLS[pool], oddelene ciarkami */
+var LESSONS = [
+{
+  id:"np",
+  title:"Národné parky a CHKO",
+  short:"9 národných parkov a 14 chránených krajinných oblastí",
+  intro:"Na písomku treba vedieť vymenovať národné parky (NP) a chránené krajinné oblasti (CHKO). Národných parkov je 9, CHKO je 14.",
+  blocks:[
+    {t:"def", n:"NP = národný park", x:"Najprísnejšie chránené veľké územie. Na Slovensku ich je <b>9</b>."},
+    {t:"def", n:"CHKO = chránená krajinná oblasť", x:"Chránené územie s miernejšou ochranou ako NP. Na Slovensku ich je <b>14</b>."},
+    {t:"list", h:"9 národných parkov", li:[
+      "<b>TANAP</b>&nbsp;– Tatranský národný park",
+      "<b>NAPANT</b>&nbsp;– Národný park Nízke Tatry",
+      "<b>PIENAP</b>&nbsp;– Pieninský národný park",
+      "<b>Malá Fatra</b>",
+      "<b>Veľká Fatra</b>",
+      "<b>Slovenský raj</b>",
+      "<b>Slovenský kras</b>",
+      "<b>Muránska planina</b>",
+      "<b>Poloniny</b>"
+    ]},
+    {t:"tip", x:"3 skratky + 2 Fatry + 2 „slovenské“ (raj, kras) + Muránska planina + Poloniny = 9. Skratky: <b>TA</b>transký, <b>N</b>ízke Tatry (<b>NAPANT</b>), <b>PIEN</b>iny."},
+    {t:"list", h:"14 CHKO", li:[
+      "<b>Malé Karpaty</b>, <b>Biele Karpaty</b>, <b>Východné Karpaty</b> (tri Karpaty)",
+      "<b>Strážovské vrchy</b>, <b>Štiavnické vrchy</b> (dva vrchy)",
+      "<b>Ponitrie</b>, <b>Poľana</b>, <b>Kysuce</b>, <b>Horná Orava</b>",
+      "<b>Vihorlat</b>, <b>Latorica</b>, <b>Cerová vrchovina</b>",
+      "<b>Záhorie</b>, <b>Dunajské luhy</b>"
+    ]},
+    {t:"warn", h:"Odkiaľ to je", x:"NP a CHKO sú v zozname, čo bude na písomke, ale v poznámkach spolužiačky neboli. Zoznam je doplnený a overený: Slovensko má naozaj 9 NP a 14 CHKO."}
+  ],
+  must:[
+    "9 NP: TANAP, NAPANT, PIENAP, Malá Fatra, Veľká Fatra, Slovenský raj, Slovenský kras, Muránska planina, Poloniny",
+    "14 CHKO: Malé, Biele a Východné Karpaty, Strážovské a Štiavnické vrchy, Ponitrie, Poľana, Kysuce, Horná Orava, Vihorlat, Latorica, Cerová vrchovina, Záhorie, Dunajské luhy",
+    "NP = národný park, CHKO = chránená krajinná oblasť"
+  ],
+  qs:[
+    {t:"num", q:"Koľko národných parkov má Slovensko?", n:[9], sol:"9",
+     e:"Slovensko má <b>9 národných parkov</b>."},
+    {t:"num", q:"Koľko chránených krajinných oblastí (CHKO) má Slovensko?", n:[14], sol:"14",
+     e:"Slovensko má <b>14 CHKO</b>."},
+    {t:"txt", q:"Čo znamená skratka CHKO? Napíš celý názov.", acc:["chránená krajinná oblasť","chranena krajinna oblast","chránené krajinné oblasti"],
+     e:"CHKO = <b>chránená krajinná oblasť</b>."},
+    {t:"txt", q:"Ktorý národný park má skratku TANAP? Napíš celý názov.", acc:["Tatranský národný park","Tatransky narodny park"],
+     e:"TANAP = <b>Tatranský národný park</b>."},
+    {t:"txt", q:"Ktorý národný park má skratku NAPANT? Napíš celý názov.", acc:["Národný park Nízke Tatry","Narodny park Nizke Tatry"],
+     e:"NAPANT = <b>Národný park Nízke Tatry</b>."},
+    {t:"txt", q:"Ktorý národný park má skratku PIENAP? Napíš celý názov.", acc:["Pieninský národný park","Pieninsky narodny park"],
+     e:"PIENAP = <b>Pieninský národný park</b>."},
+    {t:"lst", q:"Napíš všetkých 9 národných parkov.", need:9, pool:"NP",
+     e:"TANAP, NAPANT, PIENAP, Malá Fatra, Veľká Fatra, Slovenský raj, Slovenský kras, Muránska planina, Poloniny."},
+    {t:"lst", q:"Napíš 7 chránených krajinných oblastí (CHKO).", need:7, pool:"CHKO",
+     e:"Všetkých 14: Malé Karpaty, Biele Karpaty, Východné Karpaty, Strážovské vrchy, Štiavnické vrchy, Ponitrie, Poľana, Kysuce, Horná Orava, Vihorlat, Latorica, Cerová vrchovina, Záhorie, Dunajské luhy."},
+    {t:"lst", q:"Napíš všetkých 14 CHKO.", need:14, pool:"CHKO",
+     e:"Malé Karpaty, Biele Karpaty, Východné Karpaty, Strážovské vrchy, Štiavnické vrchy, Ponitrie, Poľana, Kysuce, Horná Orava, Vihorlat, Latorica, Cerová vrchovina, Záhorie, Dunajské luhy."},
+    {t:"group", q:"Roztrieď: je to národný park alebo CHKO?", g:["národný park","CHKO"],
+     a:["Slovenský raj","Poloniny","Muránska planina","Veľká Fatra"], b:["Malé Karpaty","Latorica","Záhorie","Poľana","Vihorlat"],
+     e:"NP: Slovenský raj, Poloniny, Muránska planina, Veľká Fatra. CHKO: Malé Karpaty, Latorica, Záhorie, Poľana, Vihorlat."}
+  ]
+},
+{
+  id:"endemity",
+  title:"Endemity a relikty",
+  short:"Čo to je + 2 rastliny a 2 živočíchy",
+  intro:"Treba vedieť, čo je endemit a čo relikt, a ku každému 2 rastliny a 2 živočíchy.",
+  blocks:[
+    {t:"def", n:"Endemit", x:"Organizmus, ktorý <b>nežije nikde inde</b>, iba na danom území."},
+    {t:"def", n:"Relikt", x:"Organizmus, ktorý <b>prežil z predchádzajúcich (geologických) období</b>, napríklad z doby ľadovej."},
+    {t:"two", h:"Príklady", a:{h:"Endemity", li:["&#127793; <b>klinček lesklý</b>","&#127793; <b>lykovec muránsky</b>","&#128062; <b>kamzík tatranský</b>","&#128062; <b>svišť tatranský</b>"]},
+      b:{h:"Relikty", li:["&#127793; <b>dryádka osemlupienková</b>","&#127793; <b>vŕba sieťkovaná</b>","&#128062; <b>kamzík tatranský</b>","&#128062; <b>svišť tatranský</b>"]}},
+    {t:"tip", x:"Kamzík tatranský a svišť tatranský sú <b>aj endemity, aj relikty</b>. Žijú len u nás v Tatrách a zostali tu z doby ľadovej. Stačí si teda zapamätať 2 živočíchy na obe otázky."},
+    {t:"extra", h:"Z poznámok druhého spolužiaka", x:"Pri reliktoch mal ešte <b>horec</b> a <b>hlaváčik</b> (rastliny) a <b>hraboš snežný</b> (živočích). Appka ich uzná tiež."}
+  ],
+  must:[
+    "Endemit&nbsp;– žije len na danom území, nikde inde",
+    "Relikt&nbsp;– prežil z predchádzajúcich období",
+    "Endemity: klinček lesklý, lykovec muránsky · kamzík tatranský, svišť tatranský",
+    "Relikty: dryádka osemlupienková, vŕba sieťkovaná · kamzík tatranský, svišť tatranský"
+  ],
+  qs:[
+    {t:"mc", q:"Čo je endemit?",
+     o:["organizmus, ktorý žije iba na danom území a nikde inde","organizmus, ktorý prežil z predchádzajúcich období","organizmus, ktorý k nám priniesol človek","organizmus, ktorý už vyhynul"],
+     e:"<b>Endemit</b> žije iba na danom území, nikde inde."},
+    {t:"mc", q:"Čo je relikt?",
+     o:["organizmus, ktorý prežil z predchádzajúcich období","organizmus, ktorý žije iba na danom území","organizmus, ktorý žije len v jaskyniach","organizmus, ktorý žije len vo vode"],
+     e:"<b>Relikt</b> prežil z predchádzajúcich (geologických) období."},
+    {t:"txt", q:"Ako sa volá organizmus, ktorý žije iba na danom území a nikde inde?", acc:["endemit","endemity","endemický druh"],
+     e:"To je <b>endemit</b>."},
+    {t:"txt", q:"Ako sa volá organizmus, ktorý prežil z predchádzajúcich období?", acc:["relikt","relikty"],
+     e:"To je <b>relikt</b>."},
+    {t:"lst", q:"Napíš 2 rastlinné endemity.", need:2, pool:"END_R",
+     e:"<b>klinček lesklý</b>, <b>lykovec muránsky</b>."},
+    {t:"lst", q:"Napíš 2 živočíšne endemity.", need:2, pool:"END_Z",
+     e:"<b>kamzík tatranský</b>, <b>svišť tatranský</b>."},
+    {t:"lst", q:"Napíš 2 rastlinné relikty.", need:2, pool:"REL_R",
+     e:"<b>dryádka osemlupienková</b>, <b>vŕba sieťkovaná</b>."},
+    {t:"lst", q:"Napíš 2 živočíšne relikty.", need:2, pool:"REL_Z",
+     e:"<b>kamzík tatranský</b>, <b>svišť tatranský</b>."},
+    {t:"group", q:"Roztrieď rastliny: endemit alebo relikt?", g:["endemit","relikt"],
+     a:["klinček lesklý","lykovec muránsky"], b:["dryádka osemlupienková","vŕba sieťkovaná"],
+     e:"Endemity: klinček lesklý, lykovec muránsky. Relikty: dryádka osemlupienková, vŕba sieťkovaná."},
+    {t:"tf", q:"Kamzík tatranský je endemit aj relikt.", a:true,
+     e:"Áno. Žije len u nás (endemit) a prežil z doby ľadovej (relikt). To isté platí pre svišťa tatranského."}
+  ]
+},
+{
+  id:"pod",
+  title:"Vegetačné stupne pod hranicou lesa",
+  short:"Dubový, bukový, ihličnatý (smrekový) · 3 rastliny + 3 živočíchy",
+  intro:"Čím vyššie, tým je chladnejšie, a preto sa mení aj príroda. Ku každému stupňu treba vedieť výšku, 3 rastliny a 3 živočíchy.",
+  blocks:[
+    {t:"tbl", h:"Pod hornou hranicou lesa", head:["Stupeň","Výška (m n. m.)","3 rastliny","3 živočíchy"], rows:[
+      ["Dubový","do 550","dub, hrab, jaseň","zajac, bažant, diviak"],
+      ["Bukový","550&nbsp;– &nbsp;","buk, javor, lipa","jeleň, diviak, líška"],
+      ["Ihličnatý (smrekový)","&nbsp;&nbsp;– &nbsp;","smrek, jedľa, borovica","medveď, vlk, rys"]
+    ]},
+    {t:"tip", x:"Hranice si zapamätaj ako <b>550 → &nbsp; → &nbsp;</b> (&nbsp; je dvakrát 550). Stromy idú od listnatých (dub, buk) k ihličnatým (smrek)."},
+    {t:"extra", h:"Z poznámok druhého spolužiaka", x:"Mal trochu iné príklady a appka ich uzná tiež: dubový <b>agát, hraboš</b> · bukový <b>jedľa, srnka</b> · smrekový <b>veverica</b>. Ihličnatý stupeň volal <b>smrekový</b>."}
+  ],
+  must:[
+    "Dubový do 550 m: dub, hrab, jaseň · zajac, bažant, diviak",
+    "Bukový 550&nbsp;– &nbsp; m: buk, javor, lipa · jeleň, diviak, líška",
+    "Ihličnatý (smrekový) &nbsp;&nbsp;– &nbsp; m: smrek, jedľa, borovica · medveď, vlk, rys"
+  ],
+  qs:[
+    {t:"num", q:"Do akej nadmorskej výšky siaha dubový stupeň? (v m)", n:[550], sol:"550 m n. m.",
+     e:"Dubový stupeň je <b>do 550 m n. m.</b>"},
+    {t:"num", q:"Bukový stupeň je od 550 m do koľkých metrov?", n:[1100], sol:"&nbsp; m n. m.",
+     e:"Bukový stupeň: <b>550&nbsp;– &nbsp; m n. m.</b>"},
+    {t:"num", q:"Ihličnatý (smrekový) stupeň je od &nbsp; m do koľkých metrov?", n:[1600], sol:"&nbsp; m n. m.",
+     e:"Ihličnatý stupeň: <b>&nbsp;&nbsp;– &nbsp; m n. m.</b>, potom je horná hranica lesa."},
+    {t:"txt", q:"Ktorý vegetačný stupeň je od 550 do &nbsp; m n. m.?", acc:["bukový","bukový stupeň","bukovy"],
+     e:"To je <b>bukový</b> stupeň."},
+    {t:"txt", q:"Ktorý vegetačný stupeň je najnižšie (do 550 m n. m.)?", acc:["dubový","dubový stupeň","dubovy"],
+     e:"Najnižšie je <b>dubový</b> stupeň."},
+    {t:"txt", q:"Ktorý vegetačný stupeň je od &nbsp; do &nbsp; m n. m.?", acc:["ihličnatý","smrekový","ihličnatý stupeň","smrekový stupeň","ihličnatý les"],
+     e:"To je <b>ihličnatý (smrekový)</b> stupeň."},
+    {t:"lst", q:"Napíš 3 rastliny dubového stupňa.", need:3, pool:"DUB_R", e:"<b>dub, hrab, jaseň</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy dubového stupňa.", need:3, pool:"DUB_Z", e:"<b>zajac, bažant, diviak</b>"},
+    {t:"lst", q:"Napíš 3 rastliny bukového stupňa.", need:3, pool:"BUK_R", e:"<b>buk, javor, lipa</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy bukového stupňa.", need:3, pool:"BUK_Z", e:"<b>jeleň, diviak, líška</b>"},
+    {t:"lst", q:"Napíš 3 rastliny ihličnatého (smrekového) stupňa.", need:3, pool:"IHL_R", e:"<b>smrek, jedľa, borovica</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy ihličnatého (smrekového) stupňa.", need:3, pool:"IHL_Z", e:"<b>medveď, vlk, rys</b>"},
+    {t:"order", q:"Zoraď stupne od najnižšieho po najvyšší.", o:["dubový","bukový","ihličnatý (smrekový)"],
+     e:"Dubový (do 550 m) → bukový (550&nbsp;– &nbsp; m) → ihličnatý (&nbsp;&nbsp;– &nbsp; m)."}
+  ]
+},
+{
+  id:"nad",
+  title:"Nad hornou hranicou lesa",
+  short:"HHL &nbsp; m · kosodrevina, alpínske lúky, podsnežné pásmo",
+  intro:"Nad &nbsp; m n. m. je už príliš chladno a veterno na les. Tu sú stupne nad hornou hranicou lesa.",
+  blocks:[
+    {t:"def", n:"Horná hranica lesa (HHL)", x:"<b>&nbsp; m n. m.</b> Nad ňou už nerastie súvislý les."},
+    {t:"tbl", h:"Nad hornou hranicou lesa", head:["Stupeň","Výška (m n. m.)","3 rastliny","3 živočíchy"], rows:[
+      ["Kosodrevina","&nbsp;&nbsp;– &nbsp;","kosodrevina (borovica horská), čučoriedka, vres","svišť, kamzík, orol"],
+      ["Alpínske lúky (hole)","&nbsp;&nbsp;– &nbsp;","horec, plesnivec, poniklec","kamzík, svišť, orol"],
+      ["Podsnežné pásmo","&nbsp;&nbsp;– &nbsp;","lišajníky, machy, lomikameň","kamzík, orol, vrchárka červenkavá"]
+    ]},
+    {t:"list", h:"Snežné pásmo", li:["<b>nad &nbsp; m n. m.</b>, je tam stále sneh a ľad.","Na Slovensku ho <b>nemáme</b>, najvyšší vrch (Gerlachovský štít) má len &nbsp; m."]},
+    {t:"tip", x:"Hore idú hranice <b>&nbsp; → &nbsp; → &nbsp;</b>. Živočíchy sú skoro všade tie isté: <b>kamzík, svišť, orol</b>. Navyše treba len vrchárku v podsnežnom pásme."},
+    {t:"extra", h:"Z poznámok druhého spolužiaka", x:"Podsnežné pásmo volal <b>subniválne</b>. Pri kosodrevine mal aj <b>borovicu horskú, vŕbu bylinnú, medveďa, rysa</b> a na alpínskych lúkach <b>hraboša snežného</b>. Appka to uzná tiež."}
+  ],
+  must:[
+    "Horná hranica lesa (HHL) = &nbsp; m n. m.",
+    "Kosodrevina &nbsp;&nbsp;– &nbsp; m: kosodrevina, čučoriedka, vres · svišť, kamzík, orol",
+    "Alpínske lúky &nbsp;&nbsp;– &nbsp; m: horec, plesnivec, poniklec · kamzík, svišť, orol",
+    "Podsnežné pásmo &nbsp;&nbsp;– &nbsp; m: lišajníky, machy, lomikameň · kamzík, orol, vrchárka",
+    "Snežné pásmo nad &nbsp; m&nbsp;– na Slovensku nie je"
+  ],
+  qs:[
+    {t:"num", q:"V akej výške je horná hranica lesa? (v m)", n:[1600], sol:"&nbsp; m n. m.",
+     e:"Horná hranica lesa je <b>&nbsp; m n. m.</b>"},
+    {t:"txt", q:"Čo znamená skratka HHL?", acc:["horná hranica lesa","horna hranica lesa"],
+     e:"HHL = <b>horná hranica lesa</b> (&nbsp; m n. m.)."},
+    {t:"num", q:"Kosodrevina je od &nbsp; m do koľkých metrov?", n:[1800], sol:"&nbsp; m n. m.",
+     e:"Kosodrevina: <b>&nbsp;&nbsp;– &nbsp; m n. m.</b>"},
+    {t:"num", q:"Alpínske lúky sú od &nbsp; m do koľkých metrov?", n:[2300], sol:"&nbsp; m n. m.",
+     e:"Alpínske lúky: <b>&nbsp;&nbsp;– &nbsp; m n. m.</b>"},
+    {t:"txt", q:"Ktorý stupeň je od &nbsp; do &nbsp; m n. m.?", acc:["alpínske lúky","alpinske luky","hole","alpínske hole"],
+     e:"To sú <b>alpínske lúky (hole)</b>."},
+    {t:"txt", q:"Ktorý stupeň je nad &nbsp; m n. m.?", acc:["podsnežné pásmo","podsnezne pasmo","podsnežné","subniválne pásmo","subnivalne"],
+     e:"Nad &nbsp; m je <b>podsnežné (subniválne) pásmo</b>."},
+    {t:"txt", q:"Ktorý stupeň je hneď nad hornou hranicou lesa (&nbsp;&nbsp;– &nbsp; m)?", acc:["kosodrevina","pásmo kosodreviny"],
+     e:"Hneď nad HHL je <b>kosodrevina</b>."},
+    {t:"lst", q:"Napíš 3 rastliny v pásme kosodreviny.", need:3, pool:"KOS_R", e:"<b>kosodrevina, čučoriedka, vres</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy v pásme kosodreviny.", need:3, pool:"KOS_Z", e:"<b>svišť, kamzík, orol</b>"},
+    {t:"lst", q:"Napíš 3 rastliny alpínskych lúk.", need:3, pool:"ALP_R", e:"<b>horec, plesnivec, poniklec</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy alpínskych lúk.", need:3, pool:"ALP_Z", e:"<b>kamzík, svišť, orol</b>"},
+    {t:"lst", q:"Napíš 3 rastliny podsnežného pásma.", need:3, pool:"POD_R", e:"<b>lišajníky, machy, lomikameň</b>"},
+    {t:"lst", q:"Napíš 3 živočíchy podsnežného pásma.", need:3, pool:"POD_Z", e:"<b>kamzík, orol, vrchárka červenkavá</b>"},
+    {t:"tf", q:"Snežné pásmo (nad &nbsp; m) na Slovensku máme v Tatrách.", a:false,
+     e:"Nie. Snežné pásmo je až nad &nbsp; m a Gerlachovský štít má len &nbsp; m."},
+    {t:"order", q:"Zoraď od najnižšieho po najvyšší.", o:["kosodrevina","alpínske lúky","podsnežné pásmo"],
+     e:"Kosodrevina (&nbsp;&nbsp;– &nbsp;) → alpínske lúky (&nbsp;&nbsp;– &nbsp;) → podsnežné pásmo (nad &nbsp;)."}
+  ]
+},
+{
+  id:"pody",
+  title:"Pôdne typy",
+  short:"Nivné, na spraši, pôdy pohorí, podzoly",
+  intro:"Pôdne typy sa delia podľa toho, kde a ako vznikli.",
+  blocks:[
+    {t:"tbl", h:"Pôdne typy", head:["Typ","Kde","Patria sem"], rows:[
+      ["Nivné pôdy","pri riekach (niva = rovina okolo rieky)","fluvizeme (často zaplavované), čiernice"],
+      ["Pôdy na spraši","nížiny a pahorkatiny (spraš = jemný naviaty prach)","černozeme, hnedozeme"],
+      ["Pôdy pohorí","lesy a pohoria","luvizeme, kambizeme, rendziny"],
+      ["Podzoly","pod ihličnatými lesmi","málo úrodné, kyslé"]
+    ]},
+    {t:"list", h:"Najdôležitejšie", li:[
+      "<b>Najúrodnejšie pôdy:</b> <b>čiernice, černozeme a hnedozeme</b> (v nížinách, preto je tam poľnohospodárstvo).",
+      "<b>Podzoly</b> sú <b>málo úrodné</b> a sú <b>pod ihličnatými lesmi</b>."
+    ]},
+    {t:"extra", h:"Z nákresu druhého spolužiaka", x:"Nížina: <b>nivné pôdy = fluvizeme</b> (na štrkopiesku pri rieke), <b>lužné pôdy = čiernice</b>, na spraši <b>černozem</b> a <b>hnedozem</b>, na úpätí <b>luvizeme</b>. Pohoria: <b>kambizem</b> pod listnatým lesom, <b>podzol</b> (kyslá pôda) pod ihličnatým lesom, najvyššie <b>ranker</b>."},
+    {t:"warn", h:"Pozor", x:"V jej poznámkach bolo rozdelenie na typy z fotky trochu nejasné. Mená pôd (fluvizem, čiernica, černozem, hnedozem, luvizem, kambizem, rendzina, podzol) sú isté. Ak vám učiteľka typy pomenovala inak, píš podľa nej."}
+  ],
+  must:[
+    "Nivné pôdy (pri riekach): fluvizeme, čiernice",
+    "Na spraši: černozeme, hnedozeme",
+    "Pôdy pohorí: luvizeme, kambizeme, rendziny",
+    "Podzoly: málo úrodné, pod ihličnatými lesmi",
+    "Najúrodnejšie: čiernice, černozeme, hnedozeme"
+  ],
+  qs:[
+    {t:"txt", q:"Ako sa volajú pôdy, ktoré vznikajú pri riekach?", acc:["nivné pôdy","nivné","nivne pody","fluvizeme"],
+     e:"Pri riekach sú <b>nivné pôdy</b> (fluvizeme, čiernice)."},
+    {t:"lst", q:"Napíš 2 nivné pôdy.", need:2, pool:"NIV", e:"<b>fluvizeme, čiernice</b>"},
+    {t:"lst", q:"Napíš 2 pôdy, ktoré vznikajú na spraši.", need:2, pool:"SPR", e:"<b>černozeme, hnedozeme</b>"},
+    {t:"lst", q:"Napíš 3 pôdy pohorí.", need:3, pool:"POH", e:"<b>luvizeme, kambizeme, rendziny</b>"},
+    {t:"lst", q:"Napíš 3 najúrodnejšie pôdy.", need:3, pool:"URO", e:"<b>čiernice, černozeme, hnedozeme</b>"},
+    {t:"txt", q:"Ktoré málo úrodné pôdy sú pod ihličnatými lesmi?", acc:["podzoly","podzol"],
+     e:"Pod ihličnatými lesmi sú <b>podzoly</b>, sú málo úrodné."},
+    {t:"mc", q:"Na čom vznikajú černozeme a hnedozeme?",
+     o:["na spraši","na štrkopiesku pri riekach","na skalách vo veľhorách","na rašeline"],
+     e:"Černozeme a hnedozeme vznikajú <b>na spraši</b>."},
+    {t:"group", q:"Roztrieď pôdy: sú úrodné alebo málo úrodné?", g:["úrodné","málo úrodné"],
+     a:["černozem","hnedozem","čiernica"], b:["podzol"],
+     e:"Najúrodnejšie sú čiernice, černozeme a hnedozeme. Podzoly sú málo úrodné."},
+    {t:"tf", q:"Podzoly sú najúrodnejšie pôdy na Slovensku.", a:false,
+     e:"Nie, podzoly sú <b>málo úrodné</b>. Najúrodnejšie sú čiernice, černozeme a hnedozeme."}
+  ]
+},
+{
+  id:"podzemne",
+  title:"Podzemné vody a jaskyne",
+  short:"Minerálne pramene, kúpele, termálne kúpaliská, 5 jaskýň",
+  intro:"Pod zemou je minerálna, termálna (teplá) a krasová voda. Na písomku treba vedieť po 5 príkladov.",
+  blocks:[
+    {t:"list", h:"Podzemné vody", li:[
+      "<b>Minerálne</b>&nbsp;– obsahujú veľa rozpustených látok (minerálov).",
+      "<b>Termálne</b>&nbsp;– teplé podzemné vody, využívajú sa na kúpaliská.",
+      "<b>Krasové vody</b>&nbsp;– pod povrchom <b>vytvárajú jaskyne</b>."
+    ]},
+    {t:"two", h:"Po 5 príkladov", a:{h:"Minerálne pramene", li:["<b>Salvator</b>","<b>Jozef</b>","<b>Budiš</b>","<b>Fatra</b>","<b>Slatina</b>"]},
+      b:{h:"Termálne kúpaliská", li:["<b>Bojnice</b>","<b>Vrbov</b>","<b>Rajecké Teplice</b>","<b>Bešeňová</b>","<b>Veľký Meder</b>"]}},
+    {t:"list", h:"5 kúpeľných miest", li:["<b>Piešťany</b>, <b>Bardejovské Kúpele</b>, <b>Dudince</b>, <b>Trenčianske Teplice</b>, <b>Rajecké Teplice</b>"]},
+    {t:"list", h:"5 jaskýň", li:["<b>Gombasecká</b>","<b>Jasovská</b>","<b>Belianska</b>","<b>Demänovská jaskyňa slobody</b>","<b>Domica</b>"]},
+    {t:"tip", x:"Na písomke stačí hocijakých 5 správnych. Appka uzná aj iné skutočné, napríklad <b>Dobšinskú ľadovú</b> a <b>Ochtinskú aragonitovú</b> jaskyňu, <b>Podhájsku</b> či <b>Sliač</b>."}
+  ],
+  must:[
+    "Minerálne pramene: Salvator, Jozef, Budiš, Fatra, Slatina",
+    "Kúpeľné miesta: Piešťany, Bardejovské Kúpele, Dudince, Trenčianske Teplice, Rajecké Teplice",
+    "Termálne kúpaliská: Bojnice, Vrbov, Rajecké Teplice, Bešeňová, Veľký Meder",
+    "Krasové vody tvoria jaskyne",
+    "Jaskyne: Gombasecká, Jasovská, Belianska, Demänovská jaskyňa slobody, Domica"
+  ],
+  qs:[
+    {t:"lst", q:"Napíš 5 minerálnych prameňov (minerálnych vôd).", need:5, pool:"MIN",
+     e:"Napríklad <b>Salvator, Jozef, Budiš, Fatra, Slatina</b>."},
+    {t:"lst", q:"Napíš 5 kúpeľných miest.", need:5, pool:"KUP",
+     e:"Napríklad <b>Piešťany, Bardejovské Kúpele, Dudince, Trenčianske Teplice, Rajecké Teplice</b>."},
+    {t:"lst", q:"Napíš 5 termálnych kúpalísk.", need:5, pool:"TER",
+     e:"Napríklad <b>Bojnice, Vrbov, Rajecké Teplice, Bešeňová, Veľký Meder</b>."},
+    {t:"lst", q:"Napíš 5 jaskýň.", need:5, pool:"JAS",
+     e:"Napríklad <b>Gombasecká, Jasovská, Belianska, Demänovská jaskyňa slobody, Domica</b>."},
+    {t:"txt", q:"Ktoré podzemné vody vytvárajú jaskyne?", acc:["krasové","krasové vody","krasova voda","krasove"],
+     e:"Jaskyne vytvárajú <b>krasové vody</b>."},
+    {t:"txt", q:"Ako sa volajú teplé podzemné vody, ktoré sa využívajú na kúpaliská?", acc:["termálne","termálne vody","termalne"],
+     e:"To sú <b>termálne vody</b>."},
+    {t:"group", q:"Roztrieď: minerálny prameň alebo jaskyňa?", g:["minerálny prameň","jaskyňa"],
+     a:["Salvator","Budiš","Fatra"], b:["Domica","Jasovská","Belianska"],
+     e:"Minerálne pramene: Salvator, Budiš, Fatra. Jaskyne: Domica, Jasovská, Belianska."},
+    {t:"group", q:"Roztrieď: termálne kúpalisko alebo minerálny prameň?", g:["termálne kúpalisko","minerálny prameň"],
+     a:["Bešeňová","Veľký Meder","Vrbov"], b:["Jozef","Slatina","Salvator"],
+     e:"Termálne kúpaliská: Bešeňová, Veľký Meder, Vrbov. Minerálne pramene: Jozef, Slatina, Salvator."}
+  ]
+},
+{
+  id:"jazera",
+  title:"Jazerá",
+  short:"5 druhov podľa pôvodu, 5 ľadovcových, 5 umelých",
+  intro:"Jazerá delíme podľa toho, ako vznikli. Treba vedieť druhy s príkladom a po 5 ľadovcových a umelých jazier.",
+  blocks:[
+    {t:"tbl", h:"Jazerá podľa pôvodu", head:["Druh","Ako vzniklo","Príklad"], rows:[
+      ["Ľadovcové","vytvoril ich ľadovec (plesá v Tatrách)","Štrbské pleso"],
+      ["Sopečné","v kráteri sopky","Morské oko"],
+      ["Krasové","v krasových oblastiach","Jašteričie jazero (Slovenský kras)"],
+      ["Riečne","mŕtve ramená riek","Číčovské jazero (mŕtve rameno pri Číčove)"],
+      ["Umelé","vytvoril ich človek","Senecké jazerá"]
+    ]},
+    {t:"two", h:"Po 5 príkladov", a:{h:"Ľadovcové (plesá)", li:["<b>Štrbské pleso</b>","<b>Popradské pleso</b>","<b>Skalnaté pleso</b>","<b>Veľké Hincovo pleso</b>","<b>Zelené pleso</b>"]},
+      b:{h:"Umelé", li:["<b>Kuchajda</b>","<b>Draždiak</b>","<b>Plavecký Štvrtok</b>","<b>Senecké jazerá</b>","<b>Zlaté piesky</b>"]}},
+    {t:"extra", h:"Z poznámok druhého spolužiaka", x:"Pri krasových jazerách mal <b>Jašteričie jazero</b>, pri riečnych <b>Číčovské jazero</b> a pri umelých aj <b>Rohlík</b>. Appka uzná aj iné skutočné plesá a umelé jazerá."}
+  ],
+  must:[
+    "Ľadovcové&nbsp;– Štrbské pleso · sopečné&nbsp;– Morské oko · krasové&nbsp;– Jašteričie · riečne&nbsp;– mŕtve ramená (Číčov) · umelé&nbsp;– vytvoril človek",
+    "Ľadovcové: Štrbské, Popradské, Skalnaté, Veľké Hincovo, Zelené pleso",
+    "Umelé: Kuchajda, Draždiak, Plavecký Štvrtok, Senecké jazerá, Zlaté piesky"
+  ],
+  qs:[
+    {t:"lst", q:"Napíš 5 ľadovcových jazier.", need:5, pool:"LAD",
+     e:"Napríklad <b>Štrbské, Popradské, Skalnaté, Veľké Hincovo, Zelené pleso</b>."},
+    {t:"lst", q:"Napíš 5 umelých jazier.", need:5, pool:"UME",
+     e:"Napríklad <b>Kuchajda, Draždiak, Plavecký Štvrtok, Senecké jazerá, Zlaté piesky</b>."},
+    {t:"txt", q:"Ktoré jazero na Slovensku je sopečné?", acc:["Morské oko","morske oko"],
+     e:"Sopečné jazero je <b>Morské oko</b>."},
+    {t:"txt", q:"Akého pôvodu je Štrbské pleso?", acc:["ľadovcové","ladovcove","ľadovcového","ľadovec"],
+     e:"Štrbské pleso je <b>ľadovcové</b> jazero."},
+    {t:"txt", q:"Akého pôvodu je Morské oko?", acc:["sopečné","sopecne","sopečného","sopka"],
+     e:"Morské oko je <b>sopečné</b> jazero."},
+    {t:"txt", q:"Akého pôvodu sú Senecké jazerá?", acc:["umelé","umele","umelého","vytvoril ich človek"],
+     e:"Senecké jazerá sú <b>umelé</b>."},
+    {t:"mc", q:"Čo sú riečne jazerá?",
+     o:["mŕtve ramená riek","jazerá v kráteri sopky","jazerá, ktoré vytvoril ľadovec","jazerá, ktoré vytvoril človek"],
+     e:"Riečne jazerá sú <b>mŕtve ramená riek</b>, napríklad pri Číčove."},
+    {t:"lst", q:"Napíš 5 druhov jazier podľa pôvodu.", need:5, pool:"DRUH",
+     e:"<b>ľadovcové, sopečné, krasové, riečne, umelé</b>"},
+    {t:"group", q:"Roztrieď jazerá: ľadovcové alebo umelé?", g:["ľadovcové","umelé"],
+     a:["Popradské pleso","Skalnaté pleso","Zelené pleso"], b:["Kuchajda","Draždiak","Zlaté piesky"],
+     e:"Ľadovcové: Popradské, Skalnaté, Zelené pleso. Umelé: Kuchajda, Draždiak, Zlaté piesky."}
+  ]
+},
+{
+  id:"podnebie",
+  title:"Podnebie: klimatické oblasti",
+  short:"Teplá, mierne teplá, chladná · výška, teplota, zrážky, 4 územia",
+  intro:"Slovensko leží v severnom miernom podnebnom pásme. Delí sa na 3 klimatické oblasti. Pri každej treba vedieť výšku, teplotu, zrážky a 4 územia.",
+  blocks:[
+    {t:"tbl", h:"Klimatické oblasti", head:["Oblasť","Výška (m n. m.)","Priem. ročná teplota","Ročné zrážky"], rows:[
+      ["Teplá","94&nbsp;– 400","8 až 10 °C","520&nbsp;– 750 mm"],
+      ["Mierne teplá","400&nbsp;– 800","4 až 8 °C","800&nbsp;– &nbsp; mm"],
+      ["Chladná","800&nbsp;– &nbsp;","−4 až 4 °C","&nbsp;&nbsp;– &nbsp; mm"]
+    ]},
+    {t:"list", h:"4 územia ku každej oblasti", li:[
+      "<b>Teplá:</b> Podunajská nížina, Východoslovenská nížina, Záhorská nížina, Košická kotlina.",
+      "<b>Mierne teplá:</b> Malé Karpaty, Považské podolie (Považie), Hornádska kotlina, Žilinská kotlina.",
+      "<b>Chladná:</b> Vysoké Tatry, Nízke Tatry, Malá Fatra, Veľká Fatra."
+    ]},
+    {t:"tip", x:"Čím <b>vyššie</b>, tým je <b>chladnejšie</b> a <b>viac prší</b>. 94 m je najnižší bod SR, &nbsp; m najvyšší (Gerlachovský štít). Hranice sú <b>400</b> a <b>800</b> m. Teplá oblasť sú nížiny, chladná sú vysoké pohoria."}
+  ],
+  must:[
+    "SR leží v severnom miernom podnebnom pásme",
+    "Teplá 94&nbsp;– 400 m, 8&nbsp;– 10 °C, 520&nbsp;– 750 mm: Podunajská, Východoslovenská, Záhorská nížina, Košická kotlina",
+    "Mierne teplá 400&nbsp;– 800 m, 4&nbsp;– 8 °C, 800&nbsp;– &nbsp; mm: Malé Karpaty, Považské podolie, Hornádska a Žilinská kotlina",
+    "Chladná 800&nbsp;– &nbsp; m, −4&nbsp;– 4 °C, &nbsp;&nbsp;– &nbsp; mm: Vysoké a Nízke Tatry, Malá a Veľká Fatra"
+  ],
+  qs:[
+    {t:"mc", q:"V akom podnebnom pásme leží Slovensko?",
+     o:["v severnom miernom","v tropickom","v subtropickom","v polárnom"],
+     e:"Slovensko leží v <b>severnom miernom</b> podnebnom pásme."},
+    {t:"lst", q:"Napíš 3 klimatické oblasti Slovenska.", need:3, pool:"KLIM", e:"<b>teplá, mierne teplá, chladná</b>"},
+    {t:"num", q:"Do akej nadmorskej výšky siaha teplá oblasť? (v m)", n:[400], sol:"400 m n. m.",
+     e:"Teplá oblasť: <b>94&nbsp;– 400 m n. m.</b>"},
+    {t:"num", q:"Mierne teplá oblasť je od 400 m do koľkých metrov?", n:[800], sol:"800 m n. m.",
+     e:"Mierne teplá oblasť: <b>400&nbsp;– 800 m n. m.</b>"},
+    {t:"mc", q:"Aká je priemerná ročná teplota v teplej oblasti?",
+     o:["8 až 10 °C","4 až 8 °C","−4 až 4 °C","12 až 15 °C"],
+     e:"V teplej oblasti je <b>8 až 10 °C</b>."},
+    {t:"mc", q:"Aká je priemerná ročná teplota v chladnej oblasti?",
+     o:["−4 až 4 °C","4 až 8 °C","8 až 10 °C","−10 až −4 °C"],
+     e:"V chladnej oblasti je <b>−4 až 4 °C</b>."},
+    {t:"mc", q:"Koľko zrážok ročne spadne v teplej oblasti?",
+     o:["520&nbsp;– 750 mm","800&nbsp;– &nbsp; mm","&nbsp;&nbsp;– &nbsp; mm","&nbsp;&nbsp;– &nbsp; mm"],
+     e:"V teplej oblasti spadne <b>520&nbsp;– 750 mm</b> zrážok ročne."},
+    {t:"mc", q:"Koľko zrážok ročne spadne v chladnej oblasti?",
+     o:["&nbsp;&nbsp;– &nbsp; mm","800&nbsp;– &nbsp; mm","520&nbsp;– 750 mm","200&nbsp;– 400 mm"],
+     e:"V chladnej oblasti spadne <b>&nbsp;&nbsp;– &nbsp; mm</b> zrážok ročne."},
+    {t:"lst", q:"Napíš 4 územia v teplej oblasti.", need:4, pool:"TEP",
+     e:"<b>Podunajská nížina, Východoslovenská nížina, Záhorská nížina, Košická kotlina</b>"},
+    {t:"lst", q:"Napíš 4 územia v mierne teplej oblasti.", need:4, pool:"MTE",
+     e:"<b>Malé Karpaty, Považské podolie, Hornádska kotlina, Žilinská kotlina</b>"},
+    {t:"lst", q:"Napíš 4 územia v chladnej oblasti.", need:4, pool:"CHL",
+     e:"<b>Vysoké Tatry, Nízke Tatry, Malá Fatra, Veľká Fatra</b>"},
+    {t:"order", q:"Zoraď oblasti od najmenej po najviac zrážok.", o:["teplá","mierne teplá","chladná"],
+     e:"Teplá (520&nbsp;– 750 mm) → mierne teplá (800&nbsp;– &nbsp; mm) → chladná (&nbsp;&nbsp;– &nbsp; mm). Čím vyššie, tým viac prší."}
+  ]
+},
+{
+  id:"pocasie",
+  title:"Počasie: tlakové útvary a rekordy",
+  short:"Sibírska a Azorská výš, Islandská a Iránska níž, extrémy",
+  intro:"Počasie u nás ovplyvňujú trvalé tlakové výše a níže. Stačí ich vedieť pomenovať. K tomu sú rekordy teploty a zrážok.",
+  blocks:[
+    {t:"two", h:"Trvalé tlakové útvary", a:{h:"Tlakové výše", li:["<b>Sibírska</b>","<b>Azorská</b>"]}, b:{h:"Tlakové níže", li:["<b>Islandská</b>","<b>Iránska</b>"]}},
+    {t:"tip", x:"Výše sú <b>Sibírska a Azorská</b> (S a A), níže sú dve na „I“: <b>Islandská a Iránska</b>."},
+    {t:"dates", h:"Extrémy teploty a zrážok", rows:[
+      ["42,2 °C","najvyššia teplota · <b>Dolné Plachtince</b>, 6. 8. 2026"],
+      ["−41 °C","najnižšia teplota · <b>Vígľaš</b>, 11. 2. 1929"],
+      ["262 mm","najviac napršalo · <b>Malé Kosihy</b>, 2011"],
+      ["&nbsp; mm","najväčší ročný úhrn zrážok · 2007"]
+    ]},
+    {t:"warn", h:"Rekordy sú zo zošita", x:"Rekordy sú prepísané zo zošita spolužiačky a <b>neoverené</b>. Hlavne 42,2 °C z 6. 8. 2026 je zo všetkého najnovšie a nedá sa to overiť. Na písomku píš tak, ako to máte v zošite."}
+  ],
+  must:[
+    "Tlakové výše: Sibírska, Azorská",
+    "Tlakové níže: Islandská, Iránska",
+    "Max. 42,2 °C Dolné Plachtince (6. 8. 2026) · min. −41 °C Vígľaš (11. 2. 1929)",
+    "Najviac napršalo 262 mm Malé Kosihy (2011) · najväčší ročný úhrn &nbsp; mm (2007)"
+  ],
+  qs:[
+    {t:"lst", q:"Napíš 2 trvalé tlakové výše.", need:2, pool:"VYS", e:"<b>Sibírska, Azorská</b>"},
+    {t:"lst", q:"Napíš 2 trvalé tlakové níže.", need:2, pool:"NIZ", e:"<b>Islandská, Iránska</b>"},
+    {t:"group", q:"Roztrieď: tlaková výš alebo tlaková níž?", g:["tlaková výš","tlaková níž"],
+     a:["Sibírska","Azorská"], b:["Islandská","Iránska"],
+     e:"Výše: Sibírska, Azorská. Níže: Islandská, Iránska."},
+    {t:"tf", q:"Azorská je tlaková níž.", a:false, e:"Nie, Azorská je tlaková <b>výš</b>."},
+    {t:"txt", q:"Aká bola najvyššia nameraná teplota na Slovensku? (napíš číslo v °C)", acc:["42,2","42.2","42,2 °C","42,2 stupňa"], sol:"42,2 °C",
+     e:"Najvyššia teplota bola <b>42,2 °C</b> v Dolných Plachtinciach (6. 8. 2026)."},
+    {t:"txt", q:"Kde bola nameraná najvyššia teplota (42,2 °C)?", acc:["Dolné Plachtince","Dolne Plachtince","Plachtince"],
+     e:"V <b>Dolných Plachtinciach</b>."},
+    {t:"num", q:"Aká bola najnižšia teplota? Napíš číslo bez mínusu (v °C).", n:[41], sol:"−41 °C",
+     e:"Najnižšia teplota bola <b>−41 °C</b> vo Vígľaši (11. 2. 1929)."},
+    {t:"txt", q:"Kde bola nameraná najnižšia teplota (−41 °C)?", acc:["Vígľaš","Viglas"],
+     e:"Vo <b>Vígľaši</b>, 11. 2. 1929."},
+    {t:"date", q:"Kedy bola nameraná najnižšia teplota −41 °C vo Vígľaši?", n:[11, 2, 1929], sol:"11. 2. 1929",
+     e:"<b>11. 2. 1929</b>."},
+    {t:"txt", q:"Kde najviac napršalo (262 mm)?", acc:["Malé Kosihy","Male Kosihy"],
+     e:"V <b>Malých Kosihách</b> (2011)."},
+    {t:"num", q:"Aký je najväčší ročný úhrn zrážok? (v mm)", n:[2400], sol:"&nbsp; mm",
+     e:"Najväčší ročný úhrn zrážok bol <b>&nbsp; mm</b> (2007)."}
+  ]
+}
+];
+
+/* ===== ZOZNAMY PRE OTAZKY "NAPIS N ..." =====
+   kazda polozka su uznane tvary jednej veci; prva je hlavny tvar zo zosita.
+   polozky s "*" na zaciatku su navyse (ine skutocne priklady), v rieseni sa neukazuju. */
+var POOLS = {
+  NP:[["TANAP","Tatranský národný park","Tatry","Vysoké Tatry"],["NAPANT","Národný park Nízke Tatry","Nízke Tatry"],["PIENAP","Pieninský národný park","Pieniny"],
+      ["Malá Fatra"],["Veľká Fatra"],["Slovenský raj"],["Slovenský kras"],["Muránska planina"],["Poloniny"]],
+  CHKO:[["Malé Karpaty"],["Biele Karpaty"],["Východné Karpaty","Beskydy"],["Strážovské vrchy"],["Štiavnické vrchy"],["Ponitrie"],["Poľana"],
+        ["Kysuce"],["Horná Orava"],["Vihorlat"],["Latorica"],["Cerová vrchovina"],["Záhorie"],["Dunajské luhy"]],
+  END_R:[["klinček lesklý"],["lykovec muránsky"]],
+  END_Z:[["kamzík tatranský","kamzík"],["svišť tatranský","svišť"]],
+  REL_R:[["dryádka osemlupienková","dryádka"],["vŕba sieťkovaná"],["*horec"],["*hlaváčik"]],
+  REL_Z:[["kamzík tatranský","kamzík"],["svišť tatranský","svišť"],["*hraboš snežný","hraboš"]],
+  DUB_R:[["dub"],["hrab"],["jaseň"],["*agát"]],
+  DUB_Z:[["zajac","zajace"],["bažant","bažanty"],["diviak","diviaky"],["*hraboš","hraboše"]],
+  BUK_R:[["buk"],["javor"],["lipa"],["*jedľa"]],
+  BUK_Z:[["jeleň"],["diviak"],["líška"],["*srnka","srna"]],
+  IHL_R:[["smrek"],["jedľa"],["borovica"]],
+  IHL_Z:[["medveď"],["vlk"],["rys"],["*veverica"]],
+  KOS_R:[["kosodrevina","borovica horská"],["čučoriedka","čučoriedky"],["vres"],["*vŕba bylinná"]],
+  KOS_Z:[["svišť"],["kamzík"],["orol","orol skalný"],["*medveď"],["*rys"]],
+  ALP_R:[["horec"],["plesnivec"],["poniklec"]],
+  ALP_Z:[["kamzík"],["svišť"],["orol","orol skalný"],["*hraboš snežný","hraboš"]],
+  POD_R:[["lišajníky","lišajník"],["machy","mach"],["lomikameň"]],
+  POD_Z:[["kamzík"],["orol","orol skalný"],["vrchárka červenkavá","vrchárka"],["*svišť"]],
+  NIV:[["fluvizeme","fluvizem"],["čiernice","čiernica","černice"]],
+  SPR:[["černozeme","černozem"],["hnedozeme","hnedozem"]],
+  POH:[["luvizeme","luvizem"],["kambizeme","kambizem"],["rendziny","rendzina"],["*ranker","rankre"],["*podzoly","podzol"]],
+  URO:[["čiernice","čiernica","černice"],["černozeme","černozem"],["hnedozeme","hnedozem"]],
+  MIN:[["Salvator"],["Jozef"],["Budiš"],["Fatra"],["Slatina"],["*Baldovská"],["*Santovka"],["*Korytnica"],["*Kláštorná"],["*Lucka"],["*Mitická"],["*Gemerka"]],
+  KUP:[["Piešťany"],["Bardejovské Kúpele","Bardejov"],["Dudince"],["Trenčianske Teplice"],["Rajecké Teplice"],["*Sliač"],["*Bojnice"],["*Turčianske Teplice"],
+       ["*Smrdáky"],["*Číž"],["*Brusno"],["*Lúčky"],["*Nimnica"],["*Vyšné Ružbachy"],["*Štós"],["*Kováčová"],["*Sklené Teplice"]],
+  TER:[["Bojnice"],["Vrbov"],["Rajecké Teplice"],["Bešeňová"],["Veľký Meder"],["*Podhájska"],["*Štúrovo","Vadaš"],["*Patince"],["*Turčianske Teplice"],
+       ["*Dunajská Streda"],["*Tatralandia"],["*Poprad","Aquacity"],["*Oravice"],["*Senec"],["*Kováčová"]],
+  JAS:[["Gombasecká"],["Jasovská"],["Belianska"],["Demänovská jaskyňa slobody","Demänovská","jaskyňa slobody"],["Domica"],
+       ["*Dobšinská ľadová","Dobšinská"],["*Ochtinská aragonitová","Ochtinská"],["*Demänovská ľadová"],["*Bystrianska"],["*Harmanecká"],["*Važecká"],["*Driny"]],
+  LAD:[["Štrbské pleso","Štrbské"],["Popradské pleso","Popradské"],["Skalnaté pleso","Skalnaté"],["Veľké Hincovo pleso","Hincovo pleso","Veľké Hincovo"],["Zelené pleso","Zelené"],
+       ["*Batizovské pleso","Batizovské"],["*Velické pleso","Velické"],["*Zbojnícke plesá"],["*Roháčske plesá"],["*Nové Štrbské pleso"],["*Malé Hincovo pleso"],["*Okrúhle pleso"],["*Kolové pleso"],["*Žabie plesá"]],
+  UME:[["Kuchajda"],["Draždiak","Veľký Draždiak"],["Plavecký Štvrtok"],["Senecké jazerá","Senecké"],["Zlaté piesky"],["*Rohlík"],["*Štrkovec"],
+       ["*Oravská priehrada","Orava"],["*Liptovská Mara"],["*Zemplínska šírava","Šírava"],["*Domaša"],["*Ružiná"],["*Sĺňava"],["*Počúvadlo"]],
+  DRUH:[["ľadovcové"],["sopečné"],["krasové"],["riečne"],["umelé"]],
+  KLIM:[["teplá"],["mierne teplá"],["chladná"]],
+  TEP:[["Podunajská nížina","Podunajská"],["Východoslovenská nížina","Východoslovenská"],["Záhorská nížina","Záhorská"],["Košická kotlina","Košická"]],
+  MTE:[["Malé Karpaty"],["Považské podolie","Považie"],["Hornádska kotlina","Hornádska"],["Žilinská kotlina","Žilinská"]],
+  CHL:[["Vysoké Tatry"],["Nízke Tatry"],["Malá Fatra"],["Veľká Fatra"]],
+  VYS:[["Sibírska"],["Azorská"]],
+  NIZ:[["Islandská"],["Iránska"]]
+};
+
+var CHEAT = [
+  {h:"&#127794; NP a CHKO", rows:[
+    ["9 NP","TANAP, NAPANT, PIENAP, Malá Fatra, Veľká Fatra, Slovenský raj, Slovenský kras, Muránska planina, Poloniny"],
+    ["14 CHKO","Malé, Biele a Východné Karpaty, Strážovské a Štiavnické vrchy, Ponitrie, Poľana, Kysuce, Horná Orava, Vihorlat, Latorica, Cerová vrchovina, Záhorie, Dunajské luhy"]
+  ]},
+  {h:"&#129408; Endemity a relikty", rows:[
+    ["Endemit","žije len na danom území · klinček lesklý, lykovec muránsky · kamzík tatranský, svišť tatranský"],
+    ["Relikt","prežil z predchádzajúcich období · dryádka osemlupienková, vŕba sieťkovaná · kamzík tatranský, svišť tatranský"]
+  ]},
+  {h:"&#127795; Vegetačné stupne", rows:[
+    ["do 550","dubový · dub, hrab, jaseň · zajac, bažant, diviak"],
+    ["550&nbsp;– 1 100","bukový · buk, javor, lipa · jeleň, diviak, líška"],
+    ["1 100&nbsp;– 1 600","ihličnatý (smrekový) · smrek, jedľa, borovica · medveď, vlk, rys"],
+    ["1 600","HHL&nbsp;– horná hranica lesa"],
+    ["1 600&nbsp;– 1 800","kosodrevina · kosodrevina, čučoriedka, vres · svišť, kamzík, orol"],
+    ["1 800&nbsp;– 2 300","alpínske lúky (hole) · horec, plesnivec, poniklec · kamzík, svišť, orol"],
+    ["2 300&nbsp;– 2 600","podsnežné pásmo · lišajníky, machy, lomikameň · kamzík, orol, vrchárka"],
+    ["nad 3 000","snežné pásmo&nbsp;– na Slovensku nie je"]
+  ]},
+  {h:"&#129716; Pôdy", rows:[
+    ["Nivné","pri riekach · fluvizeme, čiernice"],
+    ["Na spraši","černozeme, hnedozeme"],
+    ["Pohoria","luvizeme, kambizeme, rendziny"],
+    ["Podzoly","málo úrodné, pod ihličnatými lesmi"],
+    ["Najúrodnejšie","čiernice, černozeme, hnedozeme"]
+  ]},
+  {h:"&#128167; Podzemné vody", rows:[
+    ["Minerálne","Salvator, Jozef, Budiš, Fatra, Slatina"],
+    ["Kúpele","Piešťany, Bardejovské Kúpele, Dudince, Trenčianske Teplice, Rajecké Teplice"],
+    ["Termálne kúpaliská","Bojnice, Vrbov, Rajecké Teplice, Bešeňová, Veľký Meder"],
+    ["Jaskyne","Gombasecká, Jasovská, Belianska, Demänovská jaskyňa slobody, Domica"]
+  ]},
+  {h:"&#127754; Jazerá", rows:[
+    ["Druhy","ľadovcové (Štrbské pleso), sopečné (Morské oko), krasové (Jašteričie), riečne (mŕtve ramená, Číčov), umelé"],
+    ["Ľadovcové","Štrbské, Popradské, Skalnaté, Veľké Hincovo, Zelené pleso"],
+    ["Umelé","Kuchajda, Draždiak, Plavecký Štvrtok, Senecké jazerá, Zlaté piesky"]
+  ]},
+  {h:"&#127777; Podnebie", rows:[
+    ["Teplá","94&nbsp;– 400 m · 8&nbsp;– 10 °C · 520&nbsp;– 750 mm · Podunajská, Východoslovenská, Záhorská nížina, Košická kotlina"],
+    ["Mierne teplá","400&nbsp;– 800 m · 4&nbsp;– 8 °C · 800&nbsp;– 1 200 mm · Malé Karpaty, Považské podolie, Hornádska, Žilinská kotlina"],
+    ["Chladná","800&nbsp;– 2 655 m · −4&nbsp;– 4 °C · 1 300&nbsp;– 2 000 mm · Vysoké a Nízke Tatry, Malá a Veľká Fatra"]
+  ]},
+  {h:"&#127782; Počasie", rows:[
+    ["Výše","Sibírska, Azorská"],
+    ["Níže","Islandská, Iránska"],
+    ["Max.","42,2 °C · Dolné Plachtince, 6. 8. 2026"],
+    ["Min.","−41 °C · Vígľaš, 11. 2. 1929"],
+    ["Najviac napršalo","262 mm · Malé Kosihy, 2011"],
+    ["Ročný úhrn","2 400 mm · 2007"]
+  ]}
+];
+
+/* kazda otazka si pamata, z ktorej temy je */
+var ALLQ = [];
+(function tagQuestions(){
+  var i, j;
+  for(i = 0; i < LESSONS.length; i++){
+    for(j = 0; j < LESSONS[i].qs.length; j++){
+      LESSONS[i].qs[j].li = i;
+      ALLQ.push(LESSONS[i].qs[j]);
+    }
+  }
+})();
+
+/* ===== POKROK (ulozeny v prehliadaci) ===== */
+var KEY = "geo-priroda-pokrok-v1";
+var P = {quiz:{}, fin:null, sound:true};
+function loadProgress(){
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if(!raw){ return; }
+    var o = JSON.parse(raw);
+    if(o && typeof o === "object"){
+      if(o.quiz && typeof o.quiz === "object"){ P.quiz = o.quiz; }
+      if(o.fin && typeof o.fin === "object"){ P.fin = o.fin; }
+      if(o.sound === false){ P.sound = false; }
+    }
+  } catch(err){ /* bez ulozeneho pokroku appka funguje dalej */ }
+}
+function saveProgress(){
+  try { window.localStorage.setItem(KEY, JSON.stringify(P)); }
+  catch(err){ /* sukromne okno alebo plne ulozisko */ }
+}
+function passed(i){
+  var r = P.quiz[LESSONS[i].id];
+  return !!(r && r.total && (r.best / r.total) >= PASS);
+}
+function nextIdx(){
+  var i;
+  for(i = 0; i < LESSONS.length; i++){ if(!passed(i)){ return i; } }
+  return -1;
+}
+
+/* ===== ZVUK (Web Audio, ziadne subory) ===== */
+var ac = null;
+function ensureAudio(){
+  if(!ac){
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(err){ ac = null; }
+  }
+  if(ac && ac.state === "suspended"){ ac.resume(); }
+}
+function beep(freq, dur, type, vol, delay){
+  if(!P.sound){ return; }
+  ensureAudio();
+  if(!ac){ return; }
+  var t = ac.currentTime + (delay || 0);
+  var osc = ac.createOscillator();
+  var gain = ac.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol || 0.07, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.03);
+}
+function sGood(){ beep(660, 0.12, "sine", 0.09); beep(990, 0.18, "sine", 0.08, 0.1); }
+function sBad(){ beep(200, 0.3, "sawtooth", 0.06); }
+function sWin(){ beep(523, 0.14, "triangle", 0.09); beep(659, 0.14, "triangle", 0.09, 0.14); beep(784, 0.28, "triangle", 0.09, 0.28); }
+function sClick(){ beep(520, 0.05, "sine", 0.05); }
+
+/* ===== POMOCNE FUNKCIE ===== */
+function shuffle(arr){
+  var i, j, tmp;
+  for(i = arr.length - 1; i > 0; i--){
+    j = Math.floor(Math.random() * (i + 1));
+    tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+/* normalizacia napisanej odpovede: male pismena, bez diakritiky, bez interpunkcie */
+function norm(s){
+  s = (s === null || s === undefined) ? "" : String(s);
+  s = s.toLowerCase().trim();
+  /* NFD rozlozi pismeno na zakladne pismeno + znamienko, nasledne zahodime vsetko mimo ASCII */
+  if(s.normalize){ s = s.normalize("NFD").replace(/[^\x00-\x7F]/g, ""); }
+  s = s.replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+/* vzdialenost dvoch retazcov, aby drobny preklep nebol rovno chyba */
+function lev(a, b){
+  var m = a.length, n = b.length, i, j, prev, cur, tmp;
+  if(m === 0){ return n; }
+  if(n === 0){ return m; }
+  prev = [];
+  for(j = 0; j <= n; j++){ prev[j] = j; }
+  for(i = 1; i <= m; i++){
+    cur = [i];
+    for(j = 1; j <= n; j++){
+      tmp = (a.charAt(i - 1) === b.charAt(j - 1)) ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + tmp);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+/* vzorce a rovnice: dolne indexy, sipka v lubovolnom zapise, medzery nehraju rolu */
+function normEq(s){
+  s = (s === null || s === undefined) ? "" : String(s);
+  s = s.toLowerCase();
+  s = s.replace(/[\u2080-\u2089]/g, function(ch){ return String(ch.charCodeAt(0) - 8320); });
+  s = s.replace(/[\u2192\u21d2\u27f6]/g, "|").replace(/-+>/g, "|").replace(/=+>/g, "|").replace(/=/g, "|");
+  if(s.normalize){ s = s.normalize("NFD").replace(/[^\x00-\x7F]/g, ""); }
+  s = s.replace(/[^a-z0-9+|]/g, "");
+  return s;
+}
+function eqOk(val, acc){
+  var v = normEq(val), i;
+  if(!v){ return false; }
+  for(i = 0; i < acc.length; i++){ if(v === normEq(acc[i])){ return true; } }
+  return false;
+}
+function txtOk(val, acc){
+  var v = norm(val), i, a;
+  if(!v){ return false; }
+  for(i = 0; i < acc.length; i++){
+    a = norm(acc[i]);
+    if(v === a){ return true; }
+    if(a.length > 5 && lev(v, a) <= 1){ return true; }
+  }
+  return false;
+}
+/* datum: mesiac moze byt cislom, slovom (v lubovolnom pade) alebo rimskou cislicou */
+var MONTHS = [
+  [/\bjanuar\w*/g, 1], [/\bfebruar\w*/g, 2], [/\bmar(ec|ca|ci|cu|com)\b/g, 3], [/\bapril\w*/g, 4],
+  [/\bmaj\w*/g, 5], [/\bjun\w*/g, 6], [/\bjul\w*/g, 7], [/\baugust\w*/g, 8],
+  [/\bseptemb\w*/g, 9], [/\boktob\w*/g, 10], [/\bnovemb\w*/g, 11], [/\bdecemb\w*/g, 12]
+];
+/* "v" tu chyba naschval: je to predlozka ("v marci"), nie rimska patka */
+var ROMAN = {i:1, ii:2, iii:3, iv:4, vi:6, vii:7, viii:8, ix:9, x:10, xi:11, xii:12};
+function dateNums(val){
+  var s = norm(val), i, toks, out = [];
+  for(i = 0; i < MONTHS.length; i++){ s = s.replace(MONTHS[i][0], " " + MONTHS[i][1] + " "); }
+  toks = s.split(" ");
+  for(i = 0; i < toks.length; i++){
+    if(/^\d+$/.test(toks[i])){ out.push(parseInt(toks[i], 10)); }
+    else if(ROMAN.hasOwnProperty(toks[i])){ out.push(ROMAN[toks[i]]); }
+  }
+  return out;
+}
+/* staci, ked koniec napisaneho datumu sedi: pri otazke na mesiac a rok sa uzna aj cely datum */
+function dateOk(val, want){
+  var got = dateNums(val), i, off;
+  if(got.length < want.length){ return false; }
+  off = got.length - want.length;
+  for(i = 0; i < want.length; i++){
+    if(got[off + i] !== want[i]){ return false; }
+  }
+  return true;
+}
+/* cislo: jednotka sa nepise, medzera alebo bodka medzi tisickami nevadi ("49 000") */
+function numOk(val, want){
+  var s = (val === null || val === undefined) ? "" : String(val), got, i;
+  s = s.replace(/(\d)[ .\u00a0](?=\d{3}(?!\d))/g, "$1");
+  got = s.match(/\d+/g);
+  if(!got){ return false; }
+  for(i = 0; i < want.length; i++){ if(parseInt(got[0], 10) === want[i]){ return true; } }
+  return false;
+}
+/* ---- vymenuj N veci ---- */
+function lstForms(entry){
+  var out = [], i;
+  for(i = 0; i < entry.length; i++){ out.push(entry[i].replace(/^\*/, "")); }
+  return out;
+}
+function lstMain(pool){
+  var out = [], i;
+  for(i = 0; i < pool.length; i++){ if(pool[i][0].charAt(0) !== "*"){ out.push(pool[i][0]); } }
+  return out;
+}
+function lstSplit(val){
+  var s = String(val === null || val === undefined ? "" : val), parts, out = [], i, p;
+  parts = s.split(/[,;\n]+|\s+a\s+|\s+aj\s+|\s+\+\s+/);
+  for(i = 0; i < parts.length; i++){
+    p = parts[i].replace(/^\s*\d+\s*[.)]\s*/, "").trim();
+    if(norm(p)){ out.push(p); }
+  }
+  return out;
+}
+/* kazda napisana vec sa sparuje s inou polozkou zoznamu; dvakrat to iste sa nepocita */
+function lstCheck(val, pool){
+  var items = lstSplit(val), used = [], good = [], bad = [], dup = [], i, k, hit;
+  for(i = 0; i < items.length; i++){
+    hit = -1;
+    for(k = 0; k < pool.length; k++){
+      if(txtOk(items[i], lstForms(pool[k]))){ hit = k; if(used.indexOf(k) < 0){ break; } }
+    }
+    if(hit < 0){ bad.push(items[i]); }
+    else if(used.indexOf(hit) >= 0){ dup.push(items[i]); }
+    else { used.push(hit); good.push(items[i]); }
+  }
+  return {good:good, bad:bad, dup:dup};
+}
+function escAttr(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function letter(i){ return ["A","B","C","D","E"][i] || "?"; }
+function gradeOf(pct){
+  if(pct >= 90){ return 1; }
+  if(pct >= 75){ return 2; }
+  if(pct >= 50){ return 3; }
+  if(pct >= 30){ return 4; }
+  return 5;
+}
+function gradeWord(g){
+  return ["", "výborný", "chválitebný", "dobrý", "dostatočný", "nedostatočný"][g];
+}
+function setAccent(i){
+  var p = PAL[i % PAL.length];
+  document.documentElement.style.setProperty("--accent", p.c);
+  document.documentElement.style.setProperty("--soft", p.s);
+}
+
+/* ===== PRIPRAVA OTAZKY NA ZOBRAZENIE =====
+   src drzi povodnu otazku, aby sa dala znova zamiesat bez straty spravnej odpovede */
+function prepare(src){
+  var q = {src:src, t:src.t, q:src.q, e:src.e, li:src.li};
+  var arr = [], i, sorted, guard;
+  if(src.t === "mc"){
+    for(i = 0; i < src.o.length; i++){ arr.push({x:src.o[i], ok:(i === 0)}); }
+    shuffle(arr);
+    q.o = []; q.a = 0;
+    for(i = 0; i < arr.length; i++){ q.o.push(arr[i].x); if(arr[i].ok){ q.a = i; } }
+  } else if(src.t === "tf"){
+    q.o = ["Pravda", "Nepravda"];
+    q.a = src.a ? 0 : 1;
+  } else if(src.t === "multi"){
+    for(i = 0; i < src.ok.length; i++){ arr.push({x:src.ok[i], ok:true}); }
+    for(i = 0; i < src.no.length; i++){ arr.push({x:src.no[i], ok:false}); }
+    q.items = shuffle(arr);
+  } else if(src.t === "group"){
+    for(i = 0; i < src.a.length; i++){ arr.push({x:src.a[i], g:0}); }
+    for(i = 0; i < src.b.length; i++){ arr.push({x:src.b[i], g:1}); }
+    q.items = shuffle(arr);
+    q.g = src.g;
+  } else if(src.t === "order"){
+    for(i = 0; i < src.o.length; i++){ arr.push({x:src.o[i], pos:i}); }
+    /* nesmie vyjst uz zoradene, inak by otazka nic nepytala */
+    guard = 0;
+    do {
+      shuffle(arr);
+      sorted = true;
+      for(i = 0; i < arr.length; i++){ if(arr[i].pos !== i){ sorted = false; } }
+      guard++;
+    } while(sorted && arr.length > 1 && guard < 20);
+    q.items = arr;
+  } else if(src.t === "txt" || src.t === "eq"){
+    q.acc = src.acc;
+    q.sol = src.sol || src.acc[0];
+  } else if(src.t === "date" || src.t === "num"){
+    q.n = src.n;
+    q.sol = src.sol;
+  } else if(src.t === "lst"){
+    q.need = src.need;
+    q.pool = POOLS[src.pool];
+    q.sol = lstMain(q.pool).join(", ");
+  }
+  return q;
+}
+function blankAns(q){
+  var out = [], i;
+  if(q.t === "multi"){ for(i = 0; i < q.items.length; i++){ out.push(false); } return out; }
+  if(q.t === "group"){ for(i = 0; i < q.items.length; i++){ out.push(-1); } return out; }
+  if(q.t === "order"){ return out; }
+  if(q.t === "txt" || q.t === "eq" || q.t === "date" || q.t === "num" || q.t === "lst"){ return ""; }
+  return -1;
+}
+function isOk(q, a){
+  var i;
+  if(q.t === "mc" || q.t === "tf"){ return a === q.a; }
+  if(q.t === "multi"){
+    for(i = 0; i < q.items.length; i++){ if(!!a[i] !== q.items[i].ok){ return false; } }
+    return true;
+  }
+  if(q.t === "group"){
+    for(i = 0; i < q.items.length; i++){ if(a[i] !== q.items[i].g){ return false; } }
+    return true;
+  }
+  if(q.t === "order"){
+    if(a.length !== q.items.length){ return false; }
+    for(i = 0; i < a.length; i++){ if(q.items[a[i]].pos !== i){ return false; } }
+    return true;
+  }
+  if(q.t === "txt"){ return txtOk(a, q.acc); }
+  if(q.t === "eq"){ return eqOk(a, q.acc); }
+  if(q.t === "date"){ return dateOk(a, q.n); }
+  if(q.t === "num"){ return numOk(a, q.n); }
+  if(q.t === "lst"){ var r = lstCheck(a, q.pool); return r.good.length >= q.need && r.bad.length === 0; }
+  return false;
+}
+/* da sa uz odpoved skontrolovat? */
+function ready(q, a){
+  var i;
+  if(q.t === "multi"){ for(i = 0; i < a.length; i++){ if(a[i]){ return true; } } return false; }
+  if(q.t === "group"){ for(i = 0; i < a.length; i++){ if(a[i] < 0){ return false; } } return true; }
+  if(q.t === "order"){ return a.length === q.items.length; }
+  return true;
+}
+/* text spravnej odpovede a odpovede ziaka do prehladu chyb */
+function solText(q){
+  var out = [], i, g0 = [], g1 = [], sorted;
+  if(q.t === "mc" || q.t === "tf"){ return q.o[q.a]; }
+  if(q.t === "multi"){
+    for(i = 0; i < q.items.length; i++){ if(q.items[i].ok){ out.push(q.items[i].x); } }
+    return out.join(", ");
+  }
+  if(q.t === "group"){
+    for(i = 0; i < q.items.length; i++){ (q.items[i].g === 0 ? g0 : g1).push(q.items[i].x); }
+    return "<b>" + q.g[0] + ":</b> " + g0.join(", ") + "<br><b>" + q.g[1] + ":</b> " + g1.join(", ");
+  }
+  if(q.t === "order"){
+    sorted = q.items.slice().sort(function(x, y){ return x.pos - y.pos; });
+    for(i = 0; i < sorted.length; i++){ out.push((i + 1) + ". " + sorted[i].x); }
+    return out.join("<br>");
+  }
+  return q.sol;
+}
+function yourText(q, a){
+  var out = [], i;
+  if(q.t === "mc" || q.t === "tf"){ return q.o[a]; }
+  if(q.t === "multi"){
+    for(i = 0; i < q.items.length; i++){ if(a[i]){ out.push(q.items[i].x); } }
+    return out.join(", ");
+  }
+  if(q.t === "group"){
+    for(i = 0; i < q.items.length; i++){
+      if(a[i] !== q.items[i].g){ out.push(q.items[i].x + " → " + q.g[a[i]]); }
+    }
+    return out.join(", ");
+  }
+  if(q.t === "order"){
+    for(i = 0; i < a.length; i++){ out.push((i + 1) + ". " + q.items[a[i]].x); }
+    return out.join("<br>");
+  }
+  return escAttr(String(a).trim()) || "(nič)";
+}
+var KIND = {
+  mc:"vyber jednu možnosť", tf:"pravda alebo nepravda", txt:"napíš odpoveď", lst:"vymenuj", date:"napíš dátum", num:"napíš číslo", eq:"napíš vzorec",
+  multi:"označ všetky správne", group:"roztrieď", order:"zoraď"
+};
+
+/* ===== STAV APLIKACIE ===== */
+var S = {
+  screen:"home",
+  li:0,          /* otvorena tema */
+  run:null,      /* beziaca skuska: {kind, li, qs, i, ans, locked, log} */
+  cnt:30         /* pocet otazok vo velkom teste, 0 = vsetky */
+};
+var app = document.getElementById("app");
+
+/* ===== SPOLOCNE KUSY HTML ===== */
+function topbar(sub){
+  return '<div class="topbar">' +
+    '<div class="logo" data-act="home" role="link" tabindex="0">Geografia</div>' +
+    '<div class="spacer"></div>' +
+    (sub ? '<span class="pill">' + sub + '</span>' : '') +
+    '<button class="sound" data-act="sound" aria-label="Zvuk zapnúť alebo vypnúť">' + (P.sound ? "&#128266;" : "&#128263;") + '</button>' +
+    (S.screen === "home" ? '' : '<button class="btn grey small" data-act="home">Menu</button>') +
+    '</div>';
+}
+function blockHtml(b){
+  var html = "", i, k;
+  if(b.t === "list"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<ul class="pts">';
+    for(i = 0; i < b.li.length; i++){ html += '<li>' + b.li[i] + '</li>'; }
+    html += '</ul></div>';
+  } else if(b.t === "two"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<div class="two' + (b.k ? ' ' + b.k : '') + '">' +
+      '<div class="side"><h4>' + b.a.h + '</h4><ul>';
+    for(i = 0; i < b.a.li.length; i++){ html += '<li>' + b.a.li[i] + '</li>'; }
+    html += '</ul></div><div class="side b"><h4>' + b.b.h + '</h4><ul>';
+    for(i = 0; i < b.b.li.length; i++){ html += '<li>' + b.b.li[i] + '</li>'; }
+    html += '</ul></div></div></div>';
+  } else if(b.t === "def"){
+    html = '<div class="card"><div class="term"><h3>' + b.n + '</h3><p>' + b.x + '</p></div></div>';
+  } else if(b.t === "dates"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<div class="dates">';
+    for(i = 0; i < b.rows.length; i++){
+      html += '<div class="d">' + b.rows[i][0] + '</div><div>' + b.rows[i][1] + '</div>';
+    }
+    html += '</div></div>';
+  } else if(b.t === "tip"){
+    html = '<div class="note tip"><span class="nh">&#128161; Pomôcka</span>' + b.x + '</div>';
+  } else if(b.t === "extra"){
+    html = '<div class="note extra"><span class="nh">&#128221; ' + (b.h ? b.h : 'Dovysvetlenie') +
+      ' <span class="muted small" style="font-weight:600;">(navyše)</span></span>' + b.x + '</div>';
+  } else if(b.t === "warn"){
+    html = '<div class="note warn"><span class="nh">&#9888;&#65039; ' + b.h + '</span>' + b.x + '</div>';
+  } else if(b.t === "nb"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<div class="nb">';
+    for(i = 0; i < b.cells.length; i++){
+      html += '<div class="tile ' + b.cells[i][2] + '" style="grid-area:' + b.cells[i][0] + ';">' + b.cells[i][1] + '</div>';
+    }
+    html += '</div></div>';
+  } else if(b.t === "compass"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<div class="cmp">';
+    for(i = 0; i < 4; i++){
+      k = ["n", "w", "e", "s"][i];
+      html += '<div class="cp" style="grid-area:' + k + ';"><span class="dir">' + b.pts[k][0] + '</span>' +
+        '<b>' + b.pts[k][1] + '</b>mesto ' + b.pts[k][2] + '</div>';
+    }
+    html += '<div class="cp c" style="grid-area:c;">SR</div></div></div>';
+  } else if(b.t === "tbl"){
+    html = '<div class="card">' + (b.h ? '<h3>' + b.h + '</h3>' : '') + '<table class="tbl"><tr>';
+    for(i = 0; i < b.head.length; i++){ html += '<th>' + b.head[i] + '</th>'; }
+    html += '</tr>';
+    for(i = 0; i < b.rows.length; i++){
+      html += '<tr>';
+      for(k = 0; k < b.rows[i].length; k++){ html += '<td' + (k === 0 ? ' class="rh"' : '') + '>' + b.rows[i][k] + '</td>'; }
+      html += '</tr>';
+    }
+    html += '</table></div>';
+  }
+  return html;
+}
+function questionHtml(q, a, locked){
+  var html = "", ok = locked ? isOk(q, a) : false, i, cls, tag, n, sorted, mine, right, dis;
+  dis = locked ? " disabled" : "";
+  if(q.t === "mc" || q.t === "tf"){
+    html += '<div class="opts">';
+    for(i = 0; i < q.o.length; i++){
+      cls = "opt";
+      if(locked && i === q.a){ cls += " correct"; }
+      if(locked && i === a && a !== q.a){ cls += " wrong"; }
+      html += '<button class="' + cls + '" data-act="pick" data-val="' + i + '"' + dis + '>' +
+        '<span class="lettr">' + letter(i) + '</span><span>' + q.o[i] + '</span></button>';
+    }
+    html += '</div>';
+  } else if(q.t === "multi"){
+    html += '<div class="opts">';
+    for(i = 0; i < q.items.length; i++){
+      cls = "opt"; tag = "";
+      if(!locked && a[i]){ cls += " on"; }
+      if(locked && q.items[i].ok && a[i]){ cls += " correct"; }
+      if(locked && !q.items[i].ok && a[i]){ cls += " wrong"; tag = "nepatrí sem"; }
+      if(locked && q.items[i].ok && !a[i]){ cls += " missed"; tag = "chýbala"; }
+      html += '<button class="' + cls + '" data-act="tog" data-val="' + i + '"' + dis + '>' +
+        '<span class="lettr">' + (a[i] ? "&#10003;" : "") + '</span><span>' + q.items[i].x + '</span>' +
+        (tag ? '<span class="tag">' + tag + '</span>' : '') + '</button>';
+    }
+    html += '</div>';
+    if(!locked){ html += '<div class="hint">Označ všetky správne možnosti, môže ich byť viac.</div>'; }
+  } else if(q.t === "group"){
+    html += '<div class="grp">';
+    for(i = 0; i < q.items.length; i++){
+      mine = a[i]; right = q.items[i].g;
+      html += '<div class="grow' + (locked ? (mine === right ? " okrow" : " badrow") : "") + '">' +
+        '<div class="gname">' + (locked ? (mine === right ? "&#10003; " : "&#10007; ") : "") + q.items[i].x + '</div><div class="gbtns">';
+      for(n = 0; n < 2; n++){
+        cls = "gb";
+        if(!locked && mine === n){ cls += " on"; }
+        if(locked && n === right){ cls += " right"; }
+        if(locked && n === mine && mine !== right){ cls += " wrongsel"; }
+        html += '<button class="' + cls + '" data-act="grp" data-val="' + i + ':' + n + '"' + dis + '>' + q.g[n] + '</button>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div>';
+    if(!locked){ html += '<div class="hint">Pri každom riadku vyber, kam patrí.</div>'; }
+  } else if(q.t === "order"){
+    html += '<div class="opts">';
+    if(!locked){
+      for(i = 0; i < q.items.length; i++){
+        n = a.indexOf(i);
+        html += '<button class="opt' + (n >= 0 ? " on" : "") + '" data-act="ord" data-val="' + i + '">' +
+          '<span class="lettr">' + (n >= 0 ? (n + 1) : "") + '</span><span>' + q.items[i].x + '</span></button>';
+      }
+    } else {
+      /* po vyhodnoteni ukazeme spravne poradie a pri kazdom riadku, kam ho dal ziak */
+      sorted = q.items.slice().sort(function(x, y){ return x.pos - y.pos; });
+      for(i = 0; i < sorted.length; i++){
+        n = a.indexOf(q.items.indexOf(sorted[i]));
+        html += '<button class="opt ' + (n === i ? "correct" : "wrong") + '" disabled>' +
+          '<span class="lettr">' + (i + 1) + '</span><span>' + sorted[i].x + '</span>' +
+          (n === i ? '' : '<span class="tag">ty: ' + (n + 1) + '.</span>') + '</button>';
+      }
+    }
+    html += '</div>';
+    if(!locked){ html += '<div class="hint">Ťukaj na udalosti v poradí, v akom sa stali. Ťuknutím na očíslovanú ju odznačíš.</div>'; }
+  } else {
+    html += '<div class="txtwrap">' +
+      '<input class="txtin' + (locked ? (ok ? " okin" : " badin") : "") + '" id="txtin" type="text" ' +
+      ((q.t === "date" && q.n.length === 1) || q.t === "num" ? 'inputmode="numeric" ' : '') +
+      'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" ' +
+      'placeholder="' + (q.t === "date" ? "Napíš dátum" : (q.t === "num" ? "Napíš číslo" : (q.t === "eq" ? "Napíš vzorec" : (q.t === "lst" ? "Oddeľ čiarkami" : "Napíš odpoveď")))) + '"' +
+      (locked ? ' disabled value="' + escAttr(a) + '"' : '') + '>' +
+      (locked ? '' : '<button class="btn" data-act="check">Skontrolovať</button>') +
+      '</div>';
+    if(!locked){
+      if(q.t === "eq"){ html += '<div class="hint">Dolné indexy píš ako obyčajné číslice (H2O), šípku ako -&gt; a medzi látkami daj +. Na medzerách nezáleží.</div>'; }
+      else if(q.t === "txt"){ html += '<div class="hint">Na diakritike ani na malom preklepe nezáleží.</div>'; }
+      else if(q.t === "lst"){ html += '<div class="hint">Napíš ' + q.need + ', oddeľ ich čiarkami. Na diakritike, poradí ani malom preklepe nezáleží.</div>'; }
+      else if(q.t === "num"){ html += '<div class="hint">Stačí číslo, jednotku písať nemusíš.</div>'; }
+      else if(q.n.length === 3){ html += '<div class="hint">Napíš deň, mesiac a rok, napríklad 5. 3. 1900.</div>'; }
+      else if(q.n.length === 2){ html += '<div class="hint">Stačí mesiac a rok, napríklad „jún 1900“ alebo 6. 1900.</div>'; }
+      else { html += '<div class="hint">Napíš rok.</div>'; }
+    }
+  }
+  if(!locked && (q.t === "multi" || q.t === "group" || q.t === "order")){
+    html += '<div class="row" style="margin-top:14px;">' +
+      '<button class="btn wide" data-act="check"' + (ready(q, a) ? "" : " disabled") + '>Skontrolovať</button></div>';
+  }
+  if(locked){
+    html += '<div class="fb ' + (ok ? "ok" : "no") + '" id="fb">' +
+      '<div class="head">' + (ok ? "&#10004; Správne!" : "&#10008; Nesprávne") + '</div>' +
+      (q.t === "lst" ? lstFb(q, a) : "") +
+      ((ok || q.t === "multi" || q.t === "group" || q.t === "order" || q.t === "lst") ? "" :
+        '<div style="margin-bottom:6px;">Správna odpoveď: <b>' + solText(q) + '</b></div>') +
+      (q.t === "lst" ? '<div class="small muted">Správne odpovede:</div>' : '') + '<div>' + q.e + '</div></div>';
+  }
+  return html;
+}
+function lstFb(q, a){
+  var r = lstCheck(a, q.pool), out = "";
+  out += '<div style="margin-bottom:6px;">Uznané: <b>' + r.good.length + ' z ' + q.need + '</b>' +
+    (r.good.length ? ' (' + escAttr(r.good.join(", ")) + ')' : '') + '</div>';
+  if(r.bad.length){ out += '<div style="margin-bottom:6px;">Nepatrí sem: <b>' + escAttr(r.bad.join(", ")) + '</b></div>'; }
+  if(r.dup.length){ out += '<div style="margin-bottom:6px;">Dvakrát to isté: ' + escAttr(r.dup.join(", ")) + '</div>'; }
+  return out;
+}
+function focusInput(){
+  var inp = document.getElementById("txtin");
+  if(inp && !inp.disabled){ inp.focus(); }
+}
+function countOk(log){
+  var n = 0, i;
+  for(i = 0; i < log.length; i++){ if(log[i].ok){ n++; } }
+  return n;
+}
+function missHtml(log, withTopic){
+  var html = "", i, it;
+  for(i = 0; i < log.length; i++){
+    it = log[i];
+    if(it.ok){ continue; }
+    html += '<div class="miss">' +
+      (withTopic ? '<div class="lbl muted">' + LESSONS[it.q.li].title + '</div>' : '') +
+      '<b>' + it.q.q + '</b>' +
+      '<div style="margin-top:6px;">Tvoja odpoveď:<br><span style="color:var(--bad);font-weight:700;">' + yourText(it.q, it.ans) + '</span></div>' +
+      '<div style="margin-top:6px;">Správne:<br><span style="color:var(--ok);font-weight:700;">' + solText(it.q) + '</span></div>' +
+      '<div class="small muted" style="margin-top:6px;">' + it.q.e + '</div>' +
+      '</div>';
+  }
+  return html;
+}
+
+/* ===== OBRAZOVKA: DOMOV (cesta temami) ===== */
+function viewHome(){
+  setAccent(0);
+  var n = LESSONS.length, done = 0, i, r, nx = nextIdx(), started = false, p, cls, sub;
+  for(i = 0; i < n; i++){
+    if(passed(i)){ done++; }
+    if(P.quiz[LESSONS[i].id]){ started = true; }
+  }
+  var html = topbar("") +
+    '<div class="card">' +
+      '<div class="kicker">Geografia &middot; 9. ročník</div>' +
+      '<h1>Príroda Slovenska</h1>' +
+      '<p class="muted">Každú tému sa najprv naučíš a hneď ťa z nej vyskúšam. Potom ide ďalšia téma. Na konci ťa čaká veľký test na známku.</p>' +
+      '<div class="bar"><span style="width:' + Math.round((done / n) * 100) + '%"></span></div>' +
+      '<div class="small muted">Zvládnuté témy: <b>' + done + ' z ' + n + '</b></div>' +
+      '<div class="row" style="margin-top:14px;">';
+  if(nx >= 0){
+    html += '<button class="btn big wide" data-act="lesson" data-val="' + nx + '">' +
+      (started ? "Pokračovať: " : "Začať: ") + (nx + 1) + '. téma &#8594;</button>';
+  } else {
+    html += '<button class="btn big wide" data-act="final">Všetko zvládnuté, ideme na veľký test &#8594;</button>';
+  }
+  html += '</div></div><div class="path">';
+  for(i = 0; i < n; i++){
+    p = PAL[i % PAL.length];
+    r = P.quiz[LESSONS[i].id];
+    cls = "step" + (passed(i) ? " done" : "") + (i === nx ? " next" : "");
+    sub = LESSONS[i].short + (r ? ' &middot; skúška ' + r.best + '/' + r.total : '');
+    html += '<button class="' + cls + '" data-act="lesson" data-val="' + i + '" style="--accent:' + p.c + ';--soft:' + p.s + ';">' +
+      '<span class="num">' + (passed(i) ? "&#10003;" : (i + 1)) + '</span>' +
+      '<span><span class="tt">' + LESSONS[i].title + '</span><br><span class="ss">' + sub + '</span></span>' +
+      '<span class="chev">&#8250;</span></button>';
+  }
+  html += '</div>';
+  var cnts = [[20, "20 otázok"], [30, "30 otázok"], [0, "všetky (" + ALLQ.length + ")"]];
+  html += '<div class="card" style="--accent:#7c3aed;--soft:#f2ecff;">' +
+    '<div class="kicker">Na záver</div><h2>&#127942; Veľký test na známku</h2>' +
+    '<p class="muted">Otázky zo všetkých tém pomiešané dokopy. ' +
+    (done < n ? 'Najlepšie až po všetkých témach, ale spustiť ho môžeš hocikedy.' : 'Všetky témy máš zvládnuté, môžeš ísť na to.') + '</p>' +
+    (P.fin ? '<p><span class="pill">Najlepší výsledok: známka ' + P.fin.grade + ' (' + P.fin.pct + ' %)</span></p>' : '') +
+    '<div class="tabs">';
+  for(i = 0; i < cnts.length; i++){
+    html += '<button class="tab' + (S.cnt === cnts[i][0] ? " on" : "") + '" data-act="cnt" data-val="' + cnts[i][0] + '">' + cnts[i][1] + '</button>';
+  }
+  html += '</div><button class="btn wide" data-act="final">Spustiť veľký test</button></div>';
+  html += '<div class="card"><h2>&#128203; Ťahák</h2>' +
+    '<p class="muted">Všetky zoznamy, výšky a čísla na jednom mieste. Dobré na posledné zopakovanie pred písomkou.</p>' +
+    '<button class="btn ghost wide" data-act="cheat">Otvoriť ťahák</button></div>';
+  html += '<div class="card"><p class="muted" style="margin:0;">Predošlá téma: ' +
+    '<a href="../" style="color:inherit;font-weight:700;">Slovenská republika (poloha, hranice, reliéf) &#8250;</a></p></div>';
+  html += '<div class="small muted" style="padding:0 6px;">' +
+    'Téma je zvládnutá od 80 % v skúške. Známkovanie veľkého testu: 100 – 90 % = 1, 89 – 75 % = 2, 74 – 50 % = 3, 49 – 30 % = 4, menej = 5. ' +
+    'Pokrok sa ukladá len v tomto prehliadači. ' +
+    (started || P.fin ? '<button class="linkbtn" data-act="reset">Vymazať pokrok</button>' : '') +
+    '</div>';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ===== OBRAZOVKA: VYKLAD TEMY ===== */
+function viewLesson(){
+  var L = LESSONS[S.li], i, r = P.quiz[L.id];
+  setAccent(S.li);
+  var html = topbar("Téma " + (S.li + 1) + " z " + LESSONS.length) +
+    '<div class="card"><div class="kicker">' + (S.li + 1) + '. téma &middot; výklad</div>' +
+    '<h1>' + L.title + '</h1><p class="muted" style="margin:0;">' + L.intro + '</p></div>';
+  for(i = 0; i < L.blocks.length; i++){ html += blockHtml(L.blocks[i]); }
+  html += '<div class="card must"><h3>&#127919; Na písomku určite vedieť</h3><ul class="pts">';
+  for(i = 0; i < L.must.length; i++){ html += '<li>' + L.must[i] + '</li>'; }
+  html += '</ul></div>';
+  if(r){
+    html += '<div class="small muted" style="padding:0 6px 10px;">Tvoj najlepší výsledok v skúške: ' + r.best + ' z ' + r.total + '.</div>';
+  }
+  html += '<div class="dock">' +
+    (S.li > 0 ? '<button class="btn grey" data-act="lesson" data-val="' + (S.li - 1) + '" aria-label="Predchádzajúca téma">&#8592;</button>' : '') +
+    '<button class="btn" data-act="quiz">Vyskúšaj ma (' + L.qs.length + ' otázok) &#8594;</button></div>';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ===== SKUSANIE (spolocne pre skusku z temy, opravu chyb aj velky test) ===== */
+function startRun(kind, li, list){
+  var qs = [], i;
+  shuffle(list);
+  for(i = 0; i < list.length; i++){ qs.push(prepare(list[i])); }
+  S.run = {kind:kind, li:li, qs:qs, i:0, ans:blankAns(qs[0]), locked:false, log:[]};
+  S.screen = "run";
+  render();
+}
+/* velky test berie otazky z tem postupne dokola, aby bola zastupena kazda tema */
+function pickFinal(count){
+  var pools = [], order = [], out = [], i, any = true;
+  for(i = 0; i < LESSONS.length; i++){
+    pools.push(shuffle(LESSONS[i].qs.slice()));
+    order.push(i);
+  }
+  if(!count || count > ALLQ.length){ count = ALLQ.length; }
+  while(out.length < count && any){
+    any = false;
+    shuffle(order);
+    for(i = 0; i < order.length && out.length < count; i++){
+      if(pools[order[i]].length){ out.push(pools[order[i]].pop()); any = true; }
+    }
+  }
+  return out;
+}
+function viewRun(fresh){
+  var R = S.run, q = R.qs[R.i], last = (R.i === R.qs.length - 1);
+  setAccent(R.kind === "final" || R.li < 0 ? 3 : R.li);
+  var label = (R.kind === "final") ? "Veľký test" : (R.kind === "fix" ? "Oprava chýb" : "Skúška &middot; téma " + (R.li + 1));
+  var pct = Math.round(((R.i + (R.locked ? 1 : 0)) / R.qs.length) * 100);
+  var html = topbar(label) +
+    '<div class="card">' +
+      '<div class="kicker">' + label + '</div>' +
+      '<div class="small muted">Otázka ' + (R.i + 1) + ' z ' + R.qs.length + ' &middot; správne: ' + countOk(R.log) + ' &middot; ' + KIND[q.t] + '</div>' +
+      '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
+      '<h2>' + q.q + '</h2>' +
+      questionHtml(q, R.ans, R.locked) +
+      (R.locked ? '<div class="row" style="margin-top:14px;"><button class="btn wide" data-act="next" id="nextbtn">' +
+        (last ? (R.kind === "final" ? "Vyhodnotiť test" : "Ukázať výsledok") : "Ďalej &#8594;") + '</button></div>' : '') +
+    '</div>';
+  app.innerHTML = html;
+  if(fresh){
+    window.scrollTo(0, 0);
+    focusInput();
+  } else if(R.locked){
+    var nb = document.getElementById("nextbtn");
+    if(nb && nb.scrollIntoView){ nb.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+  }
+}
+function lockRun(){
+  var R = S.run, q = R.qs[R.i], ok = isOk(q, R.ans);
+  R.locked = true;
+  R.log.push({q:q, ans:R.ans, ok:ok});
+  if(ok){ sGood(); } else { sBad(); }
+  viewRun(false);
+}
+function finishRun(){
+  var R = S.run, total = R.log.length, correct = countOk(R.log), id, prev, pct;
+  if(R.kind === "quiz"){
+    id = LESSONS[R.li].id;
+    prev = P.quiz[id];
+    if(!prev || prev.total !== total || correct > prev.best){ P.quiz[id] = {best:correct, total:total}; }
+    saveProgress();
+    S.screen = "quizres";
+  } else if(R.kind === "fix"){
+    S.screen = "quizres";
+  } else {
+    pct = Math.round((correct / total) * 100);
+    if(!P.fin || pct > P.fin.pct){ P.fin = {pct:pct, grade:gradeOf(pct)}; }
+    saveProgress();
+    S.screen = "result";
+  }
+  sWin();
+  render();
+}
+
+/* ===== OBRAZOVKA: VYSLEDOK SKUSKY Z TEMY / OPRAVY CHYB ===== */
+function viewQuizRes(){
+  var R = S.run, total = R.log.length, correct = countOk(R.log), wrong = total - correct;
+  var pct = total ? Math.round((correct / total) * 100) : 0;
+  var fromFinal = (R.li < 0);
+  var ok = fromFinal ? true : passed(R.li);
+  var isLast = (R.li === LESSONS.length - 1);
+  var msg, html;
+  setAccent(fromFinal ? 3 : R.li);
+  if(R.kind === "fix"){
+    msg = (wrong === 0) ? "Všetky chyby sú opravené." : "Ešte niečo ostalo. Skús opravu znova.";
+  } else if(pct === 100){
+    msg = "Bez jedinej chyby. Táto téma ti sedí.";
+  } else if(ok && pct >= PASS * 100){
+    msg = "Téma je zvládnutá. Chyby si ešte môžeš opraviť.";
+  } else {
+    msg = "Na zvládnutie témy treba aspoň 80 %. Oprav si chyby a skús skúšku ešte raz.";
+  }
+  html = topbar("Výsledok") +
+    '<div class="card center">' +
+      '<div class="bigico">' + (wrong === 0 ? "&#127942;" : (pct >= PASS * 100 ? "&#9989;" : "&#128170;")) + '</div>' +
+      '<h1>' + (R.kind === "fix" ? "Oprava chýb" : "Skúška z " + (R.li + 1) + ". témy") + '</h1>' +
+      (fromFinal ? '' : '<p class="muted">' + LESSONS[R.li].title + '</p>') +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + correct + ' / ' + total + '</b>správne</div>' +
+        '<div class="stat"><b>' + pct + ' %</b>úspešnosť</div>' +
+      '</div>' +
+      '<p>' + msg + '</p>' +
+      '<div class="col">';
+  if(wrong > 0){
+    html += '<button class="btn ' + (ok && R.kind !== "fix" ? "ghost" : "") + ' wide" data-act="fix">Opraviť chyby (' + wrong + ')</button>';
+  }
+  if(fromFinal){
+    html += '<button class="btn wide" data-act="final">Nový veľký test</button>';
+  } else {
+    if(ok){
+      html += isLast ?
+        '<button class="btn big wide" data-act="final">Ísť na veľký test &#8594;</button>' :
+        '<button class="btn big wide" data-act="lesson" data-val="' + (R.li + 1) + '">Ďalšia téma &#8594;</button>';
+    }
+    html += '<button class="btn ghost wide" data-act="quiz">Celá skúška znova</button>' +
+      '<button class="btn grey wide" data-act="lesson" data-val="' + R.li + '">Späť na výklad</button>';
+    if(!ok && !isLast){
+      html += '<button class="linkbtn" data-act="lesson" data-val="' + (R.li + 1) + '">Ísť na ďalšiu tému aj tak</button>';
+    }
+  }
+  html += '</div></div>';
+  if(wrong > 0){
+    html += '<div class="card"><h2>Prehľad chýb</h2>' + missHtml(R.log, fromFinal) + '</div>';
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ===== OBRAZOVKA: VYSLEDOK VELKEHO TESTU ===== */
+function viewResult(){
+  var R = S.run, total = R.log.length, correct = countOk(R.log), wrong = total - correct;
+  var pct = total ? Math.round((correct / total) * 100) : 0;
+  var g = gradeOf(pct), i, by = [], it, html;
+  setAccent(g <= 2 ? 1 : (g === 3 ? 0 : 2));
+  for(i = 0; i < LESSONS.length; i++){ by.push({c:0, t:0}); }
+  for(i = 0; i < R.log.length; i++){
+    it = R.log[i];
+    by[it.q.li].t++;
+    if(it.ok){ by[it.q.li].c++; }
+  }
+  html = topbar("Výsledok") +
+    '<div class="card"><h1 style="text-align:center;">Tvoja známka</h1>' +
+    '<div class="grade">' + g + '</div>' +
+    '<p style="text-align:center;font-weight:700;">' + gradeWord(g) + '</p>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + pct + ' %</b>úspešnosť</div>' +
+      '<div class="stat"><b>' + correct + '</b>správne</div>' +
+      '<div class="stat"><b>' + wrong + '</b>chyby</div>' +
+    '</div>' +
+    '<div class="col">' +
+      (wrong > 0 ? '<button class="btn wide" data-act="fix">Opraviť chyby (' + wrong + ')</button>' : '') +
+      '<button class="btn ' + (wrong > 0 ? "ghost" : "") + ' wide" data-act="final">Nový veľký test</button>' +
+      '<button class="btn grey wide" data-act="home">Menu</button>' +
+    '</div></div>';
+  html += '<div class="card"><h2>Ako ti išli témy</h2>';
+  for(i = 0; i < LESSONS.length; i++){
+    if(!by[i].t){ continue; }
+    html += '<div class="trow"><div class="tn">' + (i + 1) + '. ' + LESSONS[i].title + '</div>' +
+      '<div class="ts ' + (by[i].c === by[i].t ? "full" : "part") + '">' + by[i].c + ' / ' + by[i].t + '</div>' +
+      (by[i].c === by[i].t ? '' : '<button class="btn grey small" data-act="lesson" data-val="' + i + '">Zopakovať</button>') +
+      '</div>';
+  }
+  html += '</div>';
+  if(wrong > 0){
+    html += '<div class="card"><h2>Prehľad chýb</h2>' + missHtml(R.log, true) + '</div>';
+  } else {
+    html += '<div class="card center"><h2>Bez chyby! &#127881;</h2><p class="muted">Všetko správne. Na písomku si pripravený.</p></div>';
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ===== OBRAZOVKA: TAHAK ===== */
+function viewCheat(){
+  setAccent(4);
+  var html = topbar("Ťahák"), i, j, sec;
+  for(i = 0; i < CHEAT.length; i++){
+    sec = CHEAT[i];
+    html += '<div class="card"><h2>' + sec.h + '</h2><div class="cheat wide">';
+    for(j = 0; j < sec.rows.length; j++){
+      html += '<div class="k" style="white-space:normal;">' + sec.rows[j][0] + '</div><div>' + sec.rows[j][1] + '</div>';
+    }
+    html += '</div></div>';
+  }
+  html += '<div class="dock"><button class="btn" data-act="home">Späť do menu</button></div>';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ===== ROUTER ===== */
+function render(){
+  if(S.screen === "home"){ viewHome(); }
+  else if(S.screen === "lesson"){ viewLesson(); }
+  else if(S.screen === "run"){ viewRun(true); }
+  else if(S.screen === "quizres"){ viewQuizRes(); }
+  else if(S.screen === "result"){ viewResult(); }
+  else if(S.screen === "cheat"){ viewCheat(); }
+}
+
+/* ===== OVLADANIE (delegovanie udalosti, ziadne inline handlery) ===== */
+app.addEventListener("click", function(ev){
+  var el = ev.target;
+  while(el && el !== app && !(el.getAttribute && el.getAttribute("data-act"))){ el = el.parentNode; }
+  if(!el || el === app || el.disabled){ return; }
+  handle(el.getAttribute("data-act"), el.getAttribute("data-val"));
+});
+app.addEventListener("keydown", function(ev){
+  if(ev.key !== "Enter" && ev.keyCode !== 13){ return; }
+  var t = ev.target;
+  if(!t){ return; }
+  /* Enter v poli na pisanu odpoved funguje ako tlacidlo Skontrolovat */
+  if(t.id === "txtin"){ ev.preventDefault(); handle("check"); return; }
+  if(t.className === "logo"){ handle("home"); }
+});
+
+/* rozbehnuty velky test sa neopusta bez opytania */
+function leaveOk(){
+  var R = S.run;
+  if(S.screen === "run" && R && R.kind === "final" && R.log.length > 0){
+    return window.confirm("Veľký test ešte nie je dokončený. Naozaj ho chceš ukončiť?");
+  }
+  return true;
+}
+
+function handle(act, val){
+  var R = S.run, q, i, parts, inp, list;
+  if(act === "home"){
+    if(!leaveOk()){ return; }
+    S.screen = "home"; sClick(); render(); return;
+  }
+  if(act === "sound"){
+    P.sound = !P.sound;
+    saveProgress();
+    if(P.sound){ ensureAudio(); sClick(); }
+    if(S.screen === "run"){ viewRun(false); } else { render(); }
+    return;
+  }
+  if(act === "lesson"){ S.li = parseInt(val, 10); S.screen = "lesson"; sClick(); render(); return; }
+  if(act === "cheat"){ S.screen = "cheat"; sClick(); render(); return; }
+  if(act === "cnt"){ S.cnt = parseInt(val, 10); sClick(); render(); return; }
+  if(act === "reset"){
+    if(window.confirm("Naozaj vymazať celý pokrok?")){
+      P.quiz = {}; P.fin = null;
+      saveProgress();
+      render();
+    }
+    return;
+  }
+  if(act === "quiz"){
+    /* zo stranky s vysledkom sa opakuje ta ista tema, z vykladu otvorena tema */
+    i = (S.screen === "quizres" && R && R.li >= 0) ? R.li : S.li;
+    S.li = i;
+    sClick();
+    startRun("quiz", i, LESSONS[i].qs.slice());
+    return;
+  }
+  if(act === "final"){ sClick(); startRun("final", -1, pickFinal(S.cnt)); return; }
+  if(act === "fix"){
+    list = [];
+    for(i = 0; i < R.log.length; i++){ if(!R.log[i].ok){ list.push(R.log[i].q.src); } }
+    if(!list.length){ return; }
+    sClick();
+    startRun("fix", (R.kind === "final") ? -1 : R.li, list);
+    return;
+  }
+  if(!R || S.screen !== "run"){ return; }
+  q = R.qs[R.i];
+  if(act === "next"){
+    if(!R.locked){ return; }
+    if(R.i === R.qs.length - 1){ finishRun(); return; }
+    R.i++;
+    R.ans = blankAns(R.qs[R.i]);
+    R.locked = false;
+    viewRun(true);
+    return;
+  }
+  if(R.locked){ return; }
+  if(act === "pick"){ R.ans = parseInt(val, 10); lockRun(); return; }
+  if(act === "tog"){ i = parseInt(val, 10); R.ans[i] = !R.ans[i]; viewRun(false); return; }
+  if(act === "grp"){
+    parts = val.split(":");
+    R.ans[parseInt(parts[0], 10)] = parseInt(parts[1], 10);
+    viewRun(false);
+    return;
+  }
+  if(act === "ord"){
+    i = parseInt(val, 10);
+    if(R.ans.indexOf(i) >= 0){ R.ans.splice(R.ans.indexOf(i), 1); } else { R.ans.push(i); }
+    viewRun(false);
+    return;
+  }
+  if(act === "check"){
+    if(q.t === "txt" || q.t === "eq" || q.t === "date" || q.t === "num" || q.t === "lst"){
+      inp = document.getElementById("txtin");
+      if(!inp || !inp.value.replace(/\s/g, "")){ if(inp){ inp.focus(); } return; }
+      R.ans = inp.value;
+    } else if(!ready(q, R.ans)){ return; }
+    lockRun();
+    return;
+  }
+}
+
+loadProgress();
+render();
+
+/* offline: po prvom otvoreni sa appka ulozi do telefonu */
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* bez offline rezimu appka funguje dalej */ });
+  });
+}
+</script>
+</body>
+</html>
